@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TSR — The System Reference</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .hero {
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+      position: relative;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-head);
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 700;
+      color: var(--gold2);
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .hero-rule {
+      width: 80px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin: 1.25rem auto;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--text2);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+      font-style: italic;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      color: var(--gold2);
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: var(--radius);
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-primary:hover { background: var(--gold); color: var(--bg); }
+    .btn-secondary {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: var(--radius);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--gold-dim); color: var(--gold2); }
+
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem 3rem;
+    }
+    .quick-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1.5rem;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .quick-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent, var(--gold-dim));
+    }
+    .quick-card:hover { border-color: var(--border2); background: var(--bg3); }
+    .quick-card-icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+    .quick-card-title {
+      font-family: var(--font-head);
+      font-size: 0.95rem;
+      color: var(--gold2);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.4rem;
+    }
+    .quick-card-desc {
+      font-size: 0.88rem;
+      color: var(--text2);
+      line-height: 1.55;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+    }
+    .rules-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1.25rem;
+    }
+    .rules-card h3 {
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+    .rules-card p, .rules-card li {
+      font-size: 0.9rem;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+    .rules-card ul { padding-left: 1.1rem; }
+    .rules-card li { margin-bottom: 0.2rem; }
+    .page-section-title {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem 1rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="compendium/skills.html">Skills</a></li>
+    <li><a href="compendium/techniques.html">Techniques</a></li>
+    <li><a href="compendium/spells.html">Spells</a></li>
+    <li><a href="compendium/items.html">Items</a></li>
+    <li><a href="compendium/boons.html">Boons</a></li>
+    <li><a href="builder.html">Builder</a></li>
+    <li><a href="sheet.html">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">The System Reference</div>
+  <h1>TSR</h1>
+  <div class="hero-rule"></div>
+  <p>A homebrew tactical RPG system. Build your character, master your skills, and prepare for battle.</p>
+  <div class="hero-actions">
+    <a href="builder.html" class="btn-primary">Create Character</a>
+    <a href="compendium/skills.html" class="btn-secondary">Browse Compendium</a>
+  </div>
+</div>
+
+<div class="page-section-title">
+  <div class="section-divider"><h2>Compendium</h2></div>
+</div>
+
+<div class="quick-links">
+  <a href="compendium/skills.html" class="quick-card" style="--accent:var(--teal)">
+    <span class="quick-card-icon">🌿</span>
+    <div class="quick-card-title">Skills</div>
+    <div class="quick-card-desc">15 skills across Physical, Magic, and Crafting. Each grants techniques, spells, and mastery perks.</div>
+  </a>
+  <a href="compendium/techniques.html" class="quick-card" style="--accent:var(--teal2)">
+    <span class="quick-card-icon">⚔️</span>
+    <div class="quick-card-title">Techniques</div>
+    <div class="quick-card-desc">Physical combat abilities. Slotted into your Stamina pool at Novice, Adept, and Master tiers.</div>
+  </a>
+  <a href="compendium/spells.html" class="quick-card" style="--accent:var(--purple2)">
+    <span class="quick-card-icon">✨</span>
+    <div class="quick-card-title">Spells</div>
+    <div class="quick-card-desc">8 magic schools — Anima, Void, Holy, Dark, Nature, Thaumaturgy, Figment, and Spellcrafting.</div>
+  </a>
+  <a href="compendium/items.html" class="quick-card" style="--accent:var(--gold)">
+    <span class="quick-card-icon">🗡️</span>
+    <div class="quick-card-title">Items</div>
+    <div class="quick-card-desc">Weapons, armor, shields, catalysts, enchantments, alchemicals, and a full properties glossary.</div>
+  </a>
+  <a href="compendium/boons.html" class="quick-card" style="--accent:var(--purple2)">
+    <span class="quick-card-icon">✦</span>
+    <div class="quick-card-title">Starting Boons</div>
+    <div class="quick-card-desc">8 starting boons — from History of Discipline to Vow of Ash. Each shapes a fundamentally different build.</div>
+  </a>
+</div>
+
+<div class="page-section-title">
+  <div class="section-divider"><h2>System Reference</h2></div>
+</div>
+
+<div class="rules-grid">
+  <div class="rules-card">
+    <h3>Attributes</h3>
+    <ul>
+      <li>All characters start with <strong style="color:var(--text)">20 HP / 10 Stamina / 0 Mana</strong></li>
+      <li>+20 Attribute Points at start; +5 HP and +5 Attr pts per level</li>
+      <li>Characters with 0 HP are Downed and suffer wounds (−5 max HP)</li>
+      <li>0 Stamina: unable to use Techniques; risk of Unconscious</li>
+      <li>0 Mana: unable to cast Spells; suffers Manashock</li>
+    </ul>
+  </div>
+  <div class="rules-card">
+    <h3>Stats</h3>
+    <ul>
+      <li>Five stats: <strong style="color:var(--text)">Strength, Dexterity, Vigor, Mind, Willpower</strong></li>
+      <li>All start at d4. 6 Stat Points to spend at level 1</li>
+      <li>Die chain: d4 → d6 → d8 → d10 → d12 → d12+1 … d12+5</li>
+      <li>+1 Stat Point per level; +1 extra at levels 4, 7, and 10</li>
+      <li>Awakening at max level grants +2 Stat Points</li>
+    </ul>
+  </div>
+  <div class="rules-card">
+    <h3>Skills &amp; Points</h3>
+    <ul>
+      <li>Start with <strong style="color:var(--text)">3 Skill Points</strong>; +1 per level</li>
+      <li>Untrained (0) → Novice (1) → Adept (2) → Master (3)</li>
+      <li>Magic Skills unlock spells; Physical Skills unlock techniques</li>
+      <li>Adept and Master ranks unlock passive bonuses and perk choices</li>
+    </ul>
+  </div>
+  <div class="rules-card">
+    <h3>Derived Stats</h3>
+    <ul>
+      <li><strong style="color:var(--text)">Parry</strong> = 2 + half Dexterity die number</li>
+      <li><strong style="color:var(--text)">Armor</strong> = half Vigor die number − 2</li>
+      <li><strong style="color:var(--text)">Ward</strong> = half Willpower die number − 2</li>
+      <li><strong style="color:var(--text)">Technique Slots</strong> = Stamina value</li>
+      <li><strong style="color:var(--text)">Spell Slots</strong> = Mana value</li>
+      <li><strong style="color:var(--text)">Carry Capacity</strong> = Stamina value</li>
+    </ul>
+  </div>
+  <div class="rules-card">
+    <h3>Slot Costs</h3>
+    <ul>
+      <li>Novice technique or spell: <strong style="color:var(--text)">2 slots</strong></li>
+      <li>Adept technique or spell: <strong style="color:var(--text)">3 slots</strong></li>
+      <li>Master technique or spell: <strong style="color:var(--text)">4 slots</strong></li>
+      <li>You may learn as many as you can afford (in silver), but only prepare a number limited by your slots</li>
+    </ul>
+  </div>
+  <div class="rules-card">
+    <h3>Combat Turn</h3>
+    <ul>
+      <li>Initiative: roll Dexterity before combat</li>
+      <li>Each turn: Upkeep Phase + <strong style="color:var(--text)">3 Actions</strong></li>
+      <li>Actions: Attack, Cast Spell (2 Actions), Move, Interact</li>
+      <li>Free Actions do not use up your Actions</li>
+      <li>1 Reaction per enemy turn (Dodge, Block, AoO, Counter)</li>
+      <li>Guard Stance: +1 Parry, +2 Armor, enables Counter Attacks</li>
+    </ul>
+  </div>
+  <div class="rules-card">
+    <h3>Roles</h3>
+    <ul>
+      <li><strong style="color:var(--text)">Warrior</strong> — frontline protector, redirects attacks</li>
+      <li><strong style="color:var(--text)">Assassin</strong> — high mobility, priority target elimination</li>
+      <li><strong style="color:var(--text)">Destroyer</strong> — area damage, crowd clear</li>
+      <li><strong style="color:var(--text)">Support</strong> — healing, buffing, cleansing</li>
+      <li><strong style="color:var(--text)">Disabler</strong> — crowd control, vulnerability creation</li>
+    </ul>
+  </div>
+  <div class="rules-card">
+    <h3>Leveling</h3>
+    <ul>
+      <li>10 XP to level up. Max level: <strong style="color:var(--text)">10</strong></li>
+      <li>Each level: +1 Skill Point, +1 Stat Point, +5 HP, +5 Attr pts</li>
+      <li>Trials required at levels 3, 6, and 9 to advance tiers</li>
+      <li>Awakening at level 10: +2 Stat Points, +5 HP, +5 Attr pts</li>
+      <li>Starting silver: <strong style="color:var(--text)">500 ₛ</strong></li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>

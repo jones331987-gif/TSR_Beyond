@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Techniques — TSR Compendium</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="skills.html">Skills</a></li>
+    <li><a href="techniques.html" class="active">Techniques</a></li>
+    <li><a href="spells.html">Spells</a></li>
+    <li><a href="items.html">Items</a></li>
+    <li><a href="boons.html">Boons</a></li>
+    <li><a href="../builder.html">Builder</a></li>
+    <li><a href="../sheet.html">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Techniques</h1>
+    <p>Physical combat techniques. Slot cost: Novice 2, Adept 3, Master 4. Technique slots equal your Stamina.</p>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" id="search" placeholder="Search techniques…">
+    <select class="filter-select" id="skillFilter">
+      <option value="all">All Skills</option>
+      <option value="cqc">Close Quarters Combat</option>
+      <option value="marksmanship">Marksmanship</option>
+      <option value="endurance">Endurance</option>
+      <option value="martial_arts">Martial Arts</option>
+      <option value="tactics">Tactics</option>
+      <option value="savagery">Savagery</option>
+    </select>
+    <select class="filter-select" id="rankFilter">
+      <option value="all">All Ranks</option>
+      <option value="novice">Novice</option>
+      <option value="adept">Adept</option>
+      <option value="master">Master</option>
+    </select>
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+  <div class="card-grid" id="techniqueGrid"></div>
+  <div class="empty-state hidden" id="emptyState">No techniques match your search.</div>
+</div>
+
+<script>
+const DATA_URL = '../data/techniques.json';
+
+const SKILL_LABELS = {
+  cqc: 'Close Quarters Combat',
+  marksmanship: 'Marksmanship',
+  endurance: 'Endurance',
+  martial_arts: 'Martial Arts',
+  tactics: 'Tactics',
+  savagery: 'Savagery',
+};
+
+const SKILL_ACCENT = {
+  cqc:          'var(--teal)',
+  marksmanship: 'var(--teal2)',
+  endurance:    'var(--gold)',
+  martial_arts: 'var(--red2)',
+  tactics:      'var(--purple2)',
+  savagery:     'var(--red)',
+};
+
+let allTechniques = [];  // flat list: { skill, rank, ...technique }
+let searchQ = '';
+let skillFilter = 'all';
+let rankFilter  = 'all';
+
+async function init() {
+  const res = await fetch(DATA_URL);
+  const data = await res.json();
+
+  Object.entries(data).forEach(([skill, ranks]) => {
+    Object.entries(ranks).forEach(([rank, techniques]) => {
+      techniques.forEach(t => {
+        allTechniques.push({ ...t, skill, rank });
+      });
+    });
+  });
+
+  render();
+}
+
+function render() {
+  const q = searchQ.toLowerCase();
+  const filtered = allTechniques.filter(t => {
+    const skillMatch = skillFilter === 'all' || t.skill === skillFilter;
+    const rankMatch  = rankFilter  === 'all' || t.rank  === rankFilter;
+    const textMatch  = !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
+    return skillMatch && rankMatch && textMatch;
+  });
+
+  document.getElementById('resultCount').textContent =
+    `${filtered.length} technique${filtered.length !== 1 ? 's' : ''}`;
+
+  const grid = document.getElementById('techniqueGrid');
+  const empty = document.getElementById('emptyState');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+  grid.innerHTML = filtered.map(t => `
+    <div class="card" style="--card-accent: ${SKILL_ACCENT[t.skill] || 'var(--gold-dim)'}">
+      <div class="card-name">${t.name}</div>
+      <div class="card-meta">
+        <span class="badge badge-rank-${t.rank}">${t.rank.charAt(0).toUpperCase() + t.rank.slice(1)}</span>
+        <span class="badge badge-type">${SKILL_LABELS[t.skill]}</span>
+        <span class="badge badge-type" style="color:var(--text3)">Slot ${t.slot_cost}</span>
+      </div>
+      <div class="card-desc">${t.description}</div>
+      ${t.cost ? `<div class="card-cost">Cost: <span>${t.cost}</span></div>` : ''}
+    </div>
+  `).join('');
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQ = e.target.value;
+  render();
+});
+
+document.getElementById('skillFilter').addEventListener('change', e => {
+  skillFilter = e.target.value;
+  render();
+});
+
+document.getElementById('rankFilter').addEventListener('change', e => {
+  rankFilter = e.target.value;
+  render();
+});
+
+init();
+</script>
+</body>
+</html>

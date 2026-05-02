@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Items — TSR Compendium</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .tab-bar {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 0.65rem 1.2rem;
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text2);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--gold2); }
+    .tab-btn.active { color: var(--gold2); border-bottom-color: var(--gold); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .cost-silver { color: var(--gold2); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="skills.html">Skills</a></li>
+    <li><a href="techniques.html">Techniques</a></li>
+    <li><a href="spells.html">Spells</a></li>
+    <li><a href="items.html">Items</a></li>
+    <li><a href="boons.html">Boons</a></li>
+    <li><a href="../builder.html">Builder</a></li>
+    <li><a href="../sheet.html">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Items &amp; Equipment</h1>
+    <p>Starting silver: 500. Carry Capacity equals your Stamina. Items marked † require a skill prerequisite.</p>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" id="search" placeholder="Search items, properties…">
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="simple-melee">Simple Melee</button>
+    <button class="tab-btn" data-tab="cqc-melee">CQC Melee †</button>
+    <button class="tab-btn" data-tab="simple-ranged">Simple Ranged</button>
+    <button class="tab-btn" data-tab="marksman-ranged">Marksman Ranged †</button>
+    <button class="tab-btn" data-tab="armor">Armor</button>
+    <button class="tab-btn" data-tab="shields">Shields</button>
+    <button class="tab-btn" data-tab="catalysts">Catalysts</button>
+    <button class="tab-btn" data-tab="enchantments">Enchantments</button>
+    <button class="tab-btn" data-tab="alchemicals">Alchemicals</button>
+    <button class="tab-btn" data-tab="properties">Properties</button>
+  </div>
+
+  <!-- SIMPLE MELEE -->
+  <div class="tab-content active" id="tab-simple-melee">
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-simple-melee"></table>
+    </div>
+  </div>
+
+  <!-- CQC MELEE -->
+  <div class="tab-content" id="tab-cqc-melee">
+    <p style="margin-bottom:1rem;color:var(--text2);font-style:italic;font-size:0.9rem">Requires Adept CQC or the CQC Expertise technique.</p>
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-cqc-melee"></table>
+    </div>
+  </div>
+
+  <!-- SIMPLE RANGED -->
+  <div class="tab-content" id="tab-simple-ranged">
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-simple-ranged"></table>
+    </div>
+  </div>
+
+  <!-- MARKSMAN RANGED -->
+  <div class="tab-content" id="tab-marksman-ranged">
+    <p style="margin-bottom:1rem;color:var(--text2);font-style:italic;font-size:0.9rem">Requires Adept Marksmanship or the Marksmanship Expertise technique.</p>
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-marksman-ranged"></table>
+    </div>
+  </div>
+
+  <!-- ARMOR -->
+  <div class="tab-content" id="tab-armor">
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-armor"></table>
+    </div>
+  </div>
+
+  <!-- SHIELDS -->
+  <div class="tab-content" id="tab-shields">
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-shields"></table>
+    </div>
+  </div>
+
+  <!-- CATALYSTS -->
+  <div class="tab-content" id="tab-catalysts">
+    <p style="margin-bottom:1rem;color:var(--text2);font-style:italic;font-size:0.9rem">Catalysts cannot critically hit. Require a Catalytic weapon to use.</p>
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-catalysts"></table>
+    </div>
+  </div>
+
+  <!-- ENCHANTMENTS -->
+  <div class="tab-content" id="tab-enchantments">
+    <div class="section-divider"><h2>Weapon Rune Enchantments</h2></div>
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-runes"></table>
+    </div>
+    <div class="section-divider"><h2>Jewelry Enchantments</h2></div>
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-jewelry"></table>
+    </div>
+    <div class="section-divider"><h2>Weapon Spell Enchantments</h2></div>
+    <div class="card-grid" id="tbl-spell-enchants"></div>
+    <div class="section-divider"><h2>Gun Modifications</h2></div>
+    <p style="margin-bottom:1rem;color:var(--text2);font-style:italic;font-size:0.9rem">Simple gun weapons hold 1 modification; Marksmanship gun weapons hold 2.</p>
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-gunmods"></table>
+    </div>
+    <div class="section-divider"><h2>Mithril Silver</h2></div>
+    <div id="mithril-block"></div>
+  </div>
+
+  <!-- ALCHEMICALS -->
+  <div class="tab-content" id="tab-alchemicals">
+    <div class="items-table-wrap">
+      <table class="items-table" id="tbl-alchemicals"></table>
+    </div>
+  </div>
+
+  <!-- PROPERTIES GLOSSARY -->
+  <div class="tab-content" id="tab-properties">
+    <div class="card-grid" id="properties-grid"></div>
+  </div>
+</div>
+
+<script>
+const DATA_URL = '../data/items.json';
+let itemData = null;
+let searchQ = '';
+
+// ── helpers ──────────────────────────────────────────────────────────────
+function th(...cols) {
+  return `<thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>`;
+}
+
+function propTags(arr) {
+  if (!arr || !arr.length) return '—';
+  return arr.map(p => `<span class="prop-tag">${p}</span>`).join(' ');
+}
+
+function silver(n) {
+  if (n === undefined || n === null) return '—';
+  return `<span class="cost-silver">${n} ₛ</span>`;
+}
+
+function matchesSearch(strs) {
+  if (!searchQ) return true;
+  const q = searchQ.toLowerCase();
+  return strs.some(s => s && String(s).toLowerCase().includes(q));
+}
+
+// ── weapon tables ─────────────────────────────────────────────────────────
+function buildWeaponTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.damage, ...(r.properties || []), r.special]));
+  tbl.innerHTML = th('Weapon', 'Damage', 'Properties', 'Min. Str', 'Wt', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span>${r.special ? `<div class="item-special">✦ ${r.special}</div>` : ''}</td>
+        <td>${r.damage}</td>
+        <td>${propTags(r.properties)}</td>
+        <td>${r.min_str}</td>
+        <td>${r.weight}</td>
+        <td>${silver(r.cost)}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+// ── armor table ───────────────────────────────────────────────────────────
+function buildArmorTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.bonus, r.type]));
+  tbl.innerHTML = th('Armor', 'Bonus', 'Type', 'Min. Str', 'Wt', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span></td>
+        <td>${r.bonus || '—'}</td>
+        <td>${r.type}</td>
+        <td>${r.min_str}</td>
+        <td>${r.weight}</td>
+        <td>${silver(r.cost)}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+function buildShieldTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.bonus]));
+  tbl.innerHTML = th('Shield', 'Bonus', 'Min. Str', 'Wt', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span></td>
+        <td>${r.bonus}</td>
+        <td>${r.min_str}</td>
+        <td>${r.weight}</td>
+        <td>${silver(r.cost)}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+// ── catalysts ─────────────────────────────────────────────────────────────
+function buildCatalystTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.damage, r.properties]));
+  tbl.innerHTML = th('Catalyst', 'Damage', 'Properties', 'Min. Mind', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span></td>
+        <td>${r.damage}</td>
+        <td>${r.properties}</td>
+        <td>${r.min_mind}</td>
+        <td>${silver(r.cost)}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+// ── runes ─────────────────────────────────────────────────────────────────
+function buildRuneTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.damage, r.properties]));
+  tbl.innerHTML = th('Enchantment', 'Damage', 'Properties', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span>${r.special ? `<div class="item-special">✦ ${r.special}</div>` : ''}</td>
+        <td>${r.damage || '—'}</td>
+        <td>${r.properties}</td>
+        <td>${typeof r.cost === 'number' ? silver(r.cost) : r.cost}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+// ── jewelry ───────────────────────────────────────────────────────────────
+function buildJewelryTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.properties]));
+  tbl.innerHTML = th('Enchantment', 'Properties', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span></td>
+        <td>${r.properties}</td>
+        <td>${silver(r.cost)}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+// ── gun mods ──────────────────────────────────────────────────────────────
+function buildGunModTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.properties]));
+  tbl.innerHTML = th('Modification', 'Effect', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span></td>
+        <td>${r.properties}</td>
+        <td>${silver(r.cost)}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+// ── alchemicals ───────────────────────────────────────────────────────────
+function buildAlchTable(tblId, rows) {
+  const tbl = document.getElementById(tblId);
+  const filtered = rows.filter(r => matchesSearch([r.name, r.properties]));
+  tbl.innerHTML = th('Item', 'Effect', 'Uses', 'Wt', 'Cost')
+    + `<tbody>${filtered.map(r => `
+      <tr>
+        <td><span class="item-name">${r.name}</span></td>
+        <td>${r.properties}</td>
+        <td style="text-align:center">${r.uses}</td>
+        <td>${r.weight}</td>
+        <td>${silver(r.cost)}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+// ── properties glossary ───────────────────────────────────────────────────
+function buildProperties(rows) {
+  const grid = document.getElementById('properties-grid');
+  const filtered = rows.filter(r => matchesSearch([r.name, r.description]));
+  grid.innerHTML = filtered.map(r => `
+    <div class="card" style="--card-accent:var(--gold-dim)">
+      <div class="card-name">${r.name}</div>
+      <div class="card-desc">${r.description}</div>
+    </div>`).join('');
+}
+
+// ── mithril block ─────────────────────────────────────────────────────────
+function buildMithrilBlock(m) {
+  const el = document.getElementById('mithril-block');
+  el.innerHTML = `
+    <div class="card" style="--card-accent:var(--gold);max-width:640px">
+      <div class="card-name" style="margin-bottom:0.5rem">Mithril Silver</div>
+      <div class="card-desc" style="margin-bottom:0.75rem">Silvered items are superior to their standard counterparts.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.9rem">
+        <div><span style="color:var(--text2)">Weapons:</span> ${m.weapon_bonus}</div>
+        <div><span style="color:var(--text2)">Shields:</span> ${m.shield_bonus}</div>
+        <div><span style="color:var(--text2)">Armor:</span> ${m.armor_bonus}</div>
+        <div><span style="color:var(--text2)">Price/ingot:</span> <span class="cost-silver">${m.price_per_ingot} ₛ</span></div>
+      </div>
+      <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;font-size:0.85rem;color:var(--text2)">
+        ${Object.entries(m.ingot_costs).map(([k,v]) => `<span class="prop-tag">${k.replace(/_/g,' ')}: ${v} ingot${v>1?'s':''}</span>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ── spell enchants (cards) ────────────────────────────────────────────────
+const SPELL_ENCHANTS = [
+  { name: 'Tremor', cost: 300, properties: 'Activated (1). On hit and HP damage, knock target Prone (Weapon vs Vigor Save).' },
+  { name: "Scorpion's Sting", cost: 300, properties: 'Activated (3). Grants Poison (1) to enchanted weapon for 1 turn.' },
+  { name: 'Eruption', cost: 300, properties: 'Activated (3). Deal XdY Magic damage in 10ft cloak around wielder on a hit.' },
+  { name: 'Phantom Range', cost: 300, properties: 'Activated (3). Grants Reach +5 for 1 turn. Attacks count as projectile attacks.' },
+];
+
+function buildSpellEnchants() {
+  const el = document.getElementById('tbl-spell-enchants');
+  const filtered = SPELL_ENCHANTS.filter(r => matchesSearch([r.name, r.properties]));
+  el.innerHTML = filtered.map(r => `
+    <div class="card" style="--card-accent:var(--purple)">
+      <div class="card-name">${r.name}</div>
+      <div class="card-desc">${r.properties}</div>
+      <div class="card-cost">Cost: <span>${silver(r.cost)}</span></div>
+    </div>`).join('');
+}
+
+// ── MAIN ──────────────────────────────────────────────────────────────────
+async function init() {
+  const res = await fetch(DATA_URL);
+  itemData = await res.json();
+  renderAll();
+}
+
+function renderAll() {
+  buildWeaponTable('tbl-simple-melee',    itemData.weapons.simple_melee);
+  buildWeaponTable('tbl-cqc-melee',       itemData.weapons.cqc_melee);
+  buildWeaponTable('tbl-simple-ranged',   itemData.weapons.simple_ranged);
+  buildWeaponTable('tbl-marksman-ranged', itemData.weapons.marksman_ranged);
+  buildArmorTable('tbl-armor',            itemData.armor);
+  buildShieldTable('tbl-shields',         itemData.shields);
+  buildCatalystTable('tbl-catalysts',     itemData.catalysts);
+  buildRuneTable('tbl-runes',             itemData.weapon_runes);
+  buildJewelryTable('tbl-jewelry',        itemData.jewelry);
+  buildSpellEnchants();
+  buildGunModTable('tbl-gunmods',         itemData.gun_modifications);
+  buildMithrilBlock(itemData.mithril_silver);
+  buildAlchTable('tbl-alchemicals',       itemData.alchemicals);
+  buildProperties(itemData.properties_glossary);
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── SEARCH ────────────────────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input', e => {
+  searchQ = e.target.value;
+  renderAll();
+});
+
+init();
+</script>
+</body>
+</html>

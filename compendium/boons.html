@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starting Boons — TSR Compendium</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .boon-full-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .boon-full-card:hover { border-color: var(--border2); }
+
+    .boon-full-header {
+      padding: 1.25rem 1.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .boon-full-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--boon-accent, var(--gold-dim));
+    }
+
+    .boon-full-name {
+      font-family: var(--font-head);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--gold2);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    .boon-full-desc {
+      font-style: italic;
+      color: var(--text2);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .boon-full-body {
+      padding: 1.1rem 1.5rem;
+    }
+
+    .boon-effects-title {
+      font-family: var(--font-head);
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    .boon-effect-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.92rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .boon-effect-line::before {
+      content: '◆';
+      color: var(--gold-dim);
+      font-size: 0.6rem;
+      margin-top: 0.45em;
+      flex-shrink: 0;
+    }
+
+    .boon-restrictions-block {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: rgba(156,58,58,0.07);
+      border: 1px solid rgba(156,58,58,0.25);
+      border-radius: var(--radius);
+    }
+
+    .boon-restrictions-title {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red2);
+      margin-bottom: 0.45rem;
+    }
+
+    .boon-restriction-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.88rem;
+      color: var(--text2);
+      margin-bottom: 0.25rem;
+      line-height: 1.5;
+    }
+
+    .boon-restriction-line::before {
+      content: '✕';
+      color: var(--red);
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      margin-top: 0.15em;
+    }
+
+    .boon-tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-top: 0.85rem;
+    }
+
+    .boon-tag {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 3px;
+      border: 1px solid;
+    }
+
+    .tag-physical { color: var(--teal2); border-color: var(--teal); background: rgba(58,140,140,0.08); }
+    .tag-magic    { color: var(--purple2); border-color: var(--purple); background: rgba(92,58,140,0.08); }
+    .tag-powerful { color: var(--gold2); border-color: var(--gold-dim); background: rgba(122,96,48,0.08); }
+    .tag-hybrid   { color: var(--text2); border-color: var(--border2); background: transparent; }
+    .tag-restricted { color: var(--red2); border-color: var(--red); background: rgba(156,58,58,0.08); }
+
+    .boon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .intro-block {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+      font-size: 0.92rem;
+      color: var(--text2);
+      line-height: 1.7;
+    }
+
+    .intro-block strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="skills.html">Skills</a></li>
+    <li><a href="techniques.html">Techniques</a></li>
+    <li><a href="spells.html">Spells</a></li>
+    <li><a href="items.html">Items</a></li>
+    <li><a href="boons.html" class="active">Boons</a></li>
+    <li><a href="../builder.html">Builder</a></li>
+    <li><a href="../sheet.html">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Starting Boons</h1>
+    <p>Every character receives one Starting Boon at character creation. Choose carefully — some restrict your build permanently.</p>
+  </div>
+
+  <div class="intro-block">
+    <strong>Choosing your Boon:</strong> Starting Boons are free benefits that define a fundamental aspect of your character's nature or history.
+    Some Boons like <strong>Vow of Ash</strong> and <strong>Rite of Embers</strong> grant exceptional power but completely lock out one half of the
+    skill system. Others like <strong>Gigantic</strong> or <strong>Winged</strong> grant physical traits that change how you interact with the world.
+    Your Boon cannot be changed after character submission.
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" id="search" placeholder="Search boons…">
+    <button class="filter-tag active" data-filter="all">All</button>
+    <button class="filter-tag" data-filter="unrestricted">No Restrictions</button>
+    <button class="filter-tag" data-filter="restricted">Has Restrictions</button>
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+  <div class="boon-grid" id="boonGrid"></div>
+</div>
+
+<script>
+const DATA_URL = '../data/boons.json';
+
+// Boon accent colours and tags
+const BOON_META = {
+  'history-of-discipline': {
+    accent: 'var(--teal)',
+    tags: [{ cls: 'tag-hybrid',   label: 'Skills & Attributes' }],
+  },
+  'history-of-knowledge': {
+    accent: 'var(--purple2)',
+    tags: [{ cls: 'tag-magic',    label: 'Utility' }, { cls: 'tag-hybrid', label: 'Offensive' }],
+  },
+  'blessing-of-power': {
+    accent: 'var(--gold)',
+    tags: [{ cls: 'tag-powerful', label: 'All-rounder' }, { cls: 'tag-powerful', label: 'Scales at Lv.4' }],
+  },
+  'vow-of-ash': {
+    accent: 'var(--teal2)',
+    tags: [{ cls: 'tag-physical', label: 'Physical specialisation' }, { cls: 'tag-restricted', label: 'No Magic' }],
+  },
+  'rite-of-embers': {
+    accent: 'var(--purple)',
+    tags: [{ cls: 'tag-magic', label: 'Magic specialisation' }, { cls: 'tag-restricted', label: 'No Physical' }],
+  },
+  'gigantic': {
+    accent: 'var(--red2)',
+    tags: [{ cls: 'tag-physical', label: 'Physical trait' }, { cls: 'tag-powerful', label: 'Str & Vig boosted' }],
+  },
+  'multi-limbed': {
+    accent: 'var(--teal)',
+    tags: [{ cls: 'tag-hybrid', label: 'Physical trait' }, { cls: 'tag-hybrid', label: 'Dual wield' }],
+  },
+  'winged': {
+    accent: 'var(--gold2)',
+    tags: [{ cls: 'tag-hybrid', label: 'Physical trait' }, { cls: 'tag-hybrid', label: 'Flight' }],
+  },
+};
+
+let boons = [];
+let searchQ = '';
+let filterMode = 'all';
+
+async function init() {
+  boons = await fetch(DATA_URL).then(r => r.json());
+  render();
+}
+
+function render() {
+  const q = searchQ.toLowerCase();
+  const filtered = boons.filter(b => {
+    const textMatch = !q
+      || b.name.toLowerCase().includes(q)
+      || b.description.toLowerCase().includes(q)
+      || b.effects.some(e => e.toLowerCase().includes(q));
+
+    const hasRestrictions = (b.restrictions?.length || 0) > 0;
+    const filterMatch =
+      filterMode === 'all' ? true :
+      filterMode === 'unrestricted' ? !hasRestrictions :
+      filterMode === 'restricted' ? hasRestrictions : true;
+
+    return textMatch && filterMatch;
+  });
+
+  document.getElementById('resultCount').textContent =
+    `${filtered.length} boon${filtered.length !== 1 ? 's' : ''}`;
+
+  const meta = boon => BOON_META[boon.id] || { accent: 'var(--gold-dim)', tags: [] };
+
+  document.getElementById('boonGrid').innerHTML = filtered.map(b => {
+    const m = meta(b);
+    const hasRestrictions = b.restrictions?.length > 0;
+    return `
+      <div class="boon-full-card" style="--boon-accent:${m.accent}">
+        <div class="boon-full-header">
+          <div class="boon-full-name">${b.name}</div>
+          <div class="boon-full-desc">${b.description}</div>
+          <div class="boon-tags">
+            ${m.tags.map(t => `<span class="boon-tag ${t.cls}">${t.label}</span>`).join('')}
+            ${hasRestrictions ? '<span class="boon-tag tag-restricted">Restricted Build</span>' : '<span class="boon-tag tag-hybrid">No Restrictions</span>'}
+          </div>
+        </div>
+        <div class="boon-full-body">
+          <div class="boon-effects-title">Effects</div>
+          ${b.effects.map(e => `<div class="boon-effect-line">${e}</div>`).join('')}
+          ${hasRestrictions ? `
+            <div class="boon-restrictions-block">
+              <div class="boon-restrictions-title">Restrictions</div>
+              ${b.restrictions.map(r => `<div class="boon-restriction-line">${r}</div>`).join('')}
+            </div>` : ''}
+        </div>
+      </div>`;
+  }).join('') || '<div class="empty-state">No boons match your search.</div>';
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQ = e.target.value;
+  render();
+});
+
+document.querySelectorAll('.filter-tag[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterMode = btn.dataset.filter;
+    document.querySelectorAll('.filter-tag[data-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+});
+
+init();
+</script>
+</body>
+</html>

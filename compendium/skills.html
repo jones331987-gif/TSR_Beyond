@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills — TSR Compendium</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="skills.html" class="active">Skills</a></li>
+    <li><a href="techniques.html">Techniques</a></li>
+    <li><a href="spells.html">Spells</a></li>
+    <li><a href="items.html">Items</a></li>
+    <li><a href="boons.html">Boons</a></li>
+    <li><a href="../builder.html">Builder</a></li>
+    <li><a href="../sheet.html">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Skills</h1>
+    <p>Choose your path. Each skill unlocks techniques or spells and grants mastery perks at rank 3.</p>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" id="search" placeholder="Search skills…">
+    <button class="filter-tag active" data-cat="all">All</button>
+    <button class="filter-tag" data-cat="Physical">Physical</button>
+    <button class="filter-tag" data-cat="Magic">Magic</button>
+    <button class="filter-tag" data-cat="Crafting">Crafting</button>
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+
+  <div id="skillsContainer"></div>
+</div>
+
+<script>
+const DATA_URL = '../data/skills.json';
+
+const CAT_ACCENT = {
+  Physical: 'var(--teal)',
+  Magic:    'var(--purple2)',
+  Crafting: 'var(--gold)',
+};
+
+const RANK_CLASS = { novice: 'badge-rank-novice', adept: 'badge-rank-adept', master: 'badge-rank-master' };
+
+let skills = [];
+let activeCat = 'all';
+let searchQ = '';
+
+async function init() {
+  const res = await fetch(DATA_URL);
+  skills = await res.json();
+  render();
+}
+
+function render() {
+  const q = searchQ.toLowerCase();
+  const filtered = skills.filter(s => {
+    const catMatch = activeCat === 'all' || s.category === activeCat;
+    const textMatch = !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
+      || Object.values(s.ranks).some(r => r.passive?.toLowerCase().includes(q)
+        || r.perks?.some(p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)));
+    return catMatch && textMatch;
+  });
+
+  document.getElementById('resultCount').textContent = `${filtered.length} skill${filtered.length !== 1 ? 's' : ''}`;
+
+  // Group by category
+  const cats = ['Physical', 'Magic', 'Crafting'];
+  const container = document.getElementById('skillsContainer');
+  container.innerHTML = '';
+
+  cats.forEach(cat => {
+    const catSkills = filtered.filter(s => s.category === cat);
+    if (!catSkills.length) return;
+
+    const div = document.createElement('div');
+    div.innerHTML = `<div class="section-divider"><h2>${cat}</h2></div>`;
+    const grid = document.createElement('div');
+    grid.className = 'card-grid';
+
+    catSkills.forEach(skill => {
+      const card = document.createElement('div');
+      card.className = 'skill-card';
+      card.style.setProperty('--card-accent', CAT_ACCENT[skill.category]);
+
+      const ranksHtml = Object.entries(skill.ranks).map(([key, rank]) => {
+        const perksHtml = rank.perks?.length ? `
+          <div class="perks-list">
+            ${rank.perks.map(p => `
+              <div class="perk-item">
+                <div class="perk-name">${p.name}</div>
+                <div>${p.description}</div>
+              </div>
+            `).join('')}
+          </div>` : '';
+
+        return `
+          <div class="skill-rank">
+            <span class="rank-label ${RANK_CLASS[key]}">${rank.label}<br><small style="font-size:0.6em;opacity:0.7">${key === 'novice' ? '1 pt' : key === 'adept' ? '2 pts' : '3 pts'}</small></span>
+            <div>
+              <div class="rank-passive">${rank.passive}</div>
+              ${perksHtml}
+            </div>
+          </div>`;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="skill-card-header">
+          <div>
+            <div class="skill-card-name">${skill.name}</div>
+            <div class="skill-card-desc">${skill.description}</div>
+          </div>
+          <span class="badge badge-category-${skill.category.toLowerCase()}">${skill.category}</span>
+        </div>
+        <div class="skill-ranks">${ranksHtml}</div>
+      `;
+      grid.appendChild(card);
+    });
+
+    div.appendChild(grid);
+    container.appendChild(div);
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="empty-state">No skills match your search.</div>';
+  }
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQ = e.target.value;
+  render();
+});
+
+document.querySelectorAll('.filter-tag[data-cat]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll('.filter-tag[data-cat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  });
+});
+
+init();
+</script>
+</body>
+</html>

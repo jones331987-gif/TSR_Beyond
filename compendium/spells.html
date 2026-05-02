@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spells — TSR Compendium</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="../index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="skills.html">Skills</a></li>
+    <li><a href="techniques.html">Techniques</a></li>
+    <li><a href="spells.html" class="active">Spells</a></li>
+    <li><a href="items.html">Items</a></li>
+    <li><a href="boons.html">Boons</a></li>
+    <li><a href="../builder.html">Builder</a></li>
+    <li><a href="../sheet.html">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Spells</h1>
+    <p>Magical abilities organised by school. Spell slots equal your Mana. Slot cost: Novice 2, Adept 3, Master 4.</p>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" id="search" placeholder="Search spells…">
+    <select class="filter-select" id="schoolFilter">
+      <option value="all">All Schools</option>
+      <option value="spellcrafting">Spellcrafting</option>
+      <option value="anima">Anima</option>
+      <option value="void">Void</option>
+      <option value="holy">Holy</option>
+      <option value="dark">Dark</option>
+      <option value="nature">Nature</option>
+      <option value="thaumaturgy">Thaumaturgy</option>
+      <option value="figment">Figment</option>
+    </select>
+    <select class="filter-select" id="rankFilter">
+      <option value="all">All Ranks</option>
+      <option value="novice">Novice</option>
+      <option value="adept">Adept</option>
+      <option value="master">Master</option>
+    </select>
+  </div>
+
+  <div class="result-count" id="resultCount"></div>
+  <div class="card-grid" id="spellGrid"></div>
+  <div class="empty-state hidden" id="emptyState">No spells match your search.</div>
+</div>
+
+<script>
+const DATA_URL = '../data/spells.json';
+
+const SCHOOL_LABELS = {
+  spellcrafting: 'Spellcrafting',
+  anima:         'Anima',
+  void:          'Void',
+  holy:          'Holy',
+  dark:          'Dark',
+  nature:        'Nature',
+  thaumaturgy:   'Thaumaturgy',
+  figment:       'Figment',
+};
+
+const SCHOOL_ACCENT = {
+  spellcrafting: 'var(--purple2)',
+  anima:         '#c47830',
+  void:          'var(--purple)',
+  holy:          '#c8b44a',
+  dark:          '#6a3a8c',
+  nature:        '#4a8c4a',
+  thaumaturgy:   'var(--teal)',
+  figment:       '#8c3a6a',
+};
+
+let allSpells = [];
+let searchQ   = '';
+let schoolFilter = 'all';
+let rankFilter   = 'all';
+
+async function init() {
+  const res = await fetch(DATA_URL);
+  const data = await res.json();
+
+  Object.entries(data).forEach(([school, ranks]) => {
+    Object.entries(ranks).forEach(([rank, spells]) => {
+      spells.forEach(s => {
+        allSpells.push({ ...s, school, rank });
+      });
+    });
+  });
+
+  render();
+}
+
+function render() {
+  const q = searchQ.toLowerCase();
+  const filtered = allSpells.filter(s => {
+    const schoolMatch = schoolFilter === 'all' || s.school === schoolFilter;
+    const rankMatch   = rankFilter   === 'all' || s.rank   === rankFilter;
+    const textMatch   = !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q);
+    return schoolMatch && rankMatch && textMatch;
+  });
+
+  document.getElementById('resultCount').textContent =
+    `${filtered.length} spell${filtered.length !== 1 ? 's' : ''}`;
+
+  const grid  = document.getElementById('spellGrid');
+  const empty = document.getElementById('emptyState');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+  grid.innerHTML = filtered.map(s => `
+    <div class="card" style="--card-accent: ${SCHOOL_ACCENT[s.school] || 'var(--gold-dim)'}">
+      <div class="card-name">${s.name}</div>
+      <div class="card-meta">
+        <span class="badge badge-rank-${s.rank}">${s.rank.charAt(0).toUpperCase() + s.rank.slice(1)}</span>
+        <span class="badge badge-type">${SCHOOL_LABELS[s.school]}</span>
+        <span class="badge badge-type" style="color:var(--text3)">Slot ${s.slot_cost}</span>
+      </div>
+      <div class="card-desc">${s.description}</div>
+      ${s.cost ? `<div class="card-cost">Cost: <span>${s.cost}</span></div>` : ''}
+    </div>
+  `).join('');
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  searchQ = e.target.value;
+  render();
+});
+
+document.getElementById('schoolFilter').addEventListener('change', e => {
+  schoolFilter = e.target.value;
+  render();
+});
+
+document.getElementById('rankFilter').addEventListener('change', e => {
+  rankFilter = e.target.value;
+  render();
+});
+
+init();
+</script>
+</body>
+</html>

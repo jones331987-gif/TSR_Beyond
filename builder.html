@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Builder — TSR</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── BUILDER LAYOUT ── */
+    .builder-shell {
+      display: grid;
+      grid-template-columns: 220px 1fr 280px;
+      gap: 0;
+      min-height: calc(100vh - 56px);
+    }
+
+    /* ── STEP SIDEBAR ── */
+    .step-sidebar {
+      border-right: 1px solid var(--border);
+      padding: 2rem 0;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+      background: var(--bg2);
+    }
+
+    .step-sidebar-title {
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 0 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.7rem 1.5rem;
+      cursor: pointer;
+      transition: background 0.12s;
+      border-left: 2px solid transparent;
+    }
+
+    .step-nav-item:hover { background: rgba(255,255,255,0.03); }
+
+    .step-nav-item.active {
+      background: rgba(201,168,76,0.07);
+      border-left-color: var(--gold);
+    }
+
+    .step-nav-item.completed { border-left-color: var(--teal); }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      color: var(--text3);
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .step-nav-item.active .step-num {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold2);
+    }
+
+    .step-nav-item.completed .step-num {
+      background: var(--teal);
+      border-color: var(--teal2);
+      color: #fff;
+    }
+
+    .step-nav-label {
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      color: var(--text2);
+    }
+
+    .step-nav-item.active .step-nav-label { color: var(--gold2); }
+    .step-nav-item.completed .step-nav-label { color: var(--teal2); }
+
+    /* ── MAIN CONTENT ── */
+    .builder-main {
+      padding: 2.5rem 2.5rem 5rem;
+      overflow-y: auto;
+      max-height: calc(100vh - 56px);
+    }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .step-title {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      color: var(--gold2);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+    }
+
+    .step-subtitle {
+      color: var(--text2);
+      font-style: italic;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FORM ELEMENTS ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text2);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--gold-dim); }
+    input::placeholder, textarea::placeholder { color: var(--text3); }
+    textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+    select option { background: var(--panel); }
+
+    /* ── STAT BLOCK ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1rem 0.75rem;
+      text-align: center;
+      transition: border-color 0.15s;
+    }
+
+    .stat-box:hover { border-color: var(--border2); }
+
+    .stat-name {
+      font-family: var(--font-head);
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-die {
+      font-family: var(--font-head);
+      font-size: 1.3rem;
+      color: var(--gold2);
+      margin-bottom: 0.6rem;
+    }
+
+    .stat-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .stat-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text2);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s;
+    }
+
+    .stat-btn:hover:not(:disabled) {
+      border-color: var(--gold-dim);
+      color: var(--gold2);
+    }
+
+    .stat-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ── ATTRIBUTE SLIDERS ── */
+    .attr-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 60px 80px;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+
+    .attr-name {
+      font-family: var(--font-head);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    .attr-val {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      color: var(--gold2);
+      text-align: right;
+    }
+
+    .attr-base {
+      font-size: 0.78rem;
+      color: var(--text3);
+      text-align: right;
+    }
+
+    /* ── POINTS TRACKER ── */
+    .points-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .points-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .points-label {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+
+    .points-val {
+      font-family: var(--font-head);
+      font-size: 1.25rem;
+      color: var(--gold2);
+    }
+
+    .points-val.warn { color: var(--red2); }
+    .points-val.ok   { color: var(--teal2); }
+
+    /* ── SKILL SELECTOR ── */
+    .skill-row {
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 1rem;
+      align-items: center;
+      padding: 0.8rem 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 0.5rem;
+      transition: border-color 0.15s;
+    }
+
+    .skill-row:hover { border-color: var(--border2); }
+
+    .skill-row-name {
+      font-family: var(--font-head);
+      font-size: 0.82rem;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+
+    .skill-row-cat {
+      font-size: 0.75rem;
+      color: var(--text3);
+      margin-top: 0.1rem;
+    }
+
+    .rank-pip-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .rank-pip {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.06em;
+      color: var(--text3);
+      transition: all 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rank-pip.filled-novice { background: rgba(58,106,58,0.25); border-color: #3a6a3a; color: #7ab87a; }
+    .rank-pip.filled-adept  { background: rgba(106,74,26,0.25); border-color: #6a4a1a; color: #c49a3a; }
+    .rank-pip.filled-master { background: rgba(106,42,42,0.25); border-color: #6a2a2a; color: #c45c5c; }
+
+    /* ── ABILITY PICKER ── */
+    .ability-section {
+      margin-bottom: 2rem;
+    }
+
+    .ability-section h3 {
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .ability-section h3::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .slot-meter {
+      font-size: 0.8rem;
+      color: var(--text2);
+      font-family: var(--font-head);
+      background: var(--bg3);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .slot-meter.over { color: var(--red2); border-color: var(--red); }
+
+    .ability-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.5rem;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ability-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.7rem 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+      position: relative;
+    }
+
+    .ability-card:hover { border-color: var(--border2); }
+
+    .ability-card.learned {
+      border-color: var(--gold-dim);
+      background: rgba(122,96,48,0.12);
+    }
+
+    .ability-card.readied {
+      border-color: var(--teal);
+      background: rgba(58,140,140,0.1);
+    }
+
+    .ability-card.locked {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .ability-card-name {
+      font-family: var(--font-head);
+      font-size: 0.78rem;
+      color: var(--gold2);
+      margin-bottom: 0.2rem;
+    }
+
+    .ability-card.readied .ability-card-name { color: var(--teal2); }
+
+    .ability-card-cost {
+      font-size: 0.75rem;
+      color: var(--text3);
+      font-style: italic;
+      margin-bottom: 0.25rem;
+    }
+
+    .ability-card-desc {
+      font-size: 0.8rem;
+      color: var(--text2);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ability-card-slot {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.6rem;
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      color: var(--text3);
+    }
+
+    /* ── EQUIPMENT GRID ── */
+    .equip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.5rem;
+      max-height: 480px;
+      overflow-y: auto;
+    }
+
+    .equip-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.65rem 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.12s;
+    }
+
+    .equip-card:hover { border-color: var(--border2); }
+    .equip-card.selected { border-color: var(--gold); background: rgba(122,96,48,0.12); }
+
+    .equip-card-name {
+      font-family: var(--font-head);
+      font-size: 0.78rem;
+      color: var(--gold2);
+    }
+
+    .equip-card.selected .equip-card-name { color: var(--gold2); }
+
+    .equip-card-stats {
+      font-size: 0.78rem;
+      color: var(--text2);
+      margin-top: 0.2rem;
+    }
+
+    .equip-card-cost {
+      font-size: 0.75rem;
+      color: var(--gold-dim);
+      margin-top: 0.15rem;
+    }
+
+    /* ── STEP NAVIGATION BUTTONS ── */
+    .step-footer {
+      position: fixed;
+      bottom: 0;
+      left: 220px;
+      right: 280px;
+      background: rgba(13,13,15,0.95);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 0.9rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .btn {
+      padding: 0.6rem 1.5rem;
+      font-family: var(--font-head);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--text2);
+    }
+
+    .btn-ghost:hover { border-color: var(--gold-dim); color: var(--gold2); }
+
+    .btn-gold {
+      background: var(--gold-dim);
+      border: 1px solid var(--gold);
+      color: var(--gold2);
+    }
+
+    .btn-gold:hover { background: var(--gold); color: var(--bg); }
+    .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-teal {
+      background: rgba(58,140,140,0.2);
+      border: 1px solid var(--teal);
+      color: var(--teal2);
+    }
+
+    .btn-teal:hover { background: var(--teal); color: #fff; }
+
+    /* ── SUMMARY SIDEBAR ── */
+    .summary-sidebar {
+      border-left: 1px solid var(--border);
+      padding: 1.5rem 1.25rem;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+      background: var(--bg2);
+      font-size: 0.85rem;
+    }
+
+    .summary-section {
+      margin-bottom: 1.25rem;
+    }
+
+    .summary-section-title {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.2rem 0;
+      color: var(--text2);
+    }
+
+    .summary-row span:last-child {
+      color: var(--text);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .summary-name {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      color: var(--gold2);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.1rem;
+    }
+
+    .summary-role {
+      font-style: italic;
+      color: var(--text2);
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+
+    .summary-ability-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--text2);
+      background: rgba(255,255,255,0.02);
+      margin: 2px 2px;
+    }
+
+    .summary-ability-tag.readied {
+      border-color: var(--teal);
+      color: var(--teal2);
+      background: rgba(58,140,140,0.08);
+    }
+
+    /* ── BOON CARDS ── */
+    .boon-select-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .boon-select-card {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .boon-select-card:hover { border-color: var(--border2); }
+    .boon-select-card.selected { border-color: var(--gold); background: rgba(122,96,48,0.1); }
+
+    .boon-select-name {
+      font-family: var(--font-head);
+      font-size: 0.85rem;
+      color: var(--gold2);
+      margin-bottom: 0.35rem;
+    }
+
+    .boon-select-desc {
+      font-size: 0.82rem;
+      color: var(--text2);
+      font-style: italic;
+      margin-bottom: 0.5rem;
+    }
+
+    .boon-select-effects {
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* ── GITHUB SAVE ── */
+    .github-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .github-section h3 {
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.85rem;
+    }
+
+    .github-status {
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .github-status.ok   { background: rgba(58,140,140,0.1); color: var(--teal2); border: 1px solid var(--teal); }
+    .github-status.err  { background: rgba(156,58,58,0.1);  color: var(--red2);  border: 1px solid var(--red); }
+    .github-status.info { background: rgba(122,96,48,0.1);  color: var(--gold2); border: 1px solid var(--gold-dim); }
+
+    /* ── PERKS SECTION ── */
+    .perk-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .perk-choice-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .perk-choice-card:hover { border-color: var(--border2); }
+    .perk-choice-card.selected { border-color: var(--gold); background: rgba(122,96,48,0.1); }
+
+    .perk-choice-name {
+      font-family: var(--font-head);
+      font-size: 0.75rem;
+      color: var(--gold2);
+      margin-bottom: 0.25rem;
+    }
+
+    .perk-choice-desc {
+      font-size: 0.8rem;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* ── STEP 5 SUMMARY ── */
+    .final-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .final-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .final-card-title {
+      font-family: var(--font-head);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quick-ref-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      font-size: 0.88rem;
+    }
+
+    .quick-ref-row:last-child { border-bottom: none; }
+    .quick-ref-row .label { color: var(--text2); }
+    .quick-ref-row .val { color: var(--text); font-weight: 600; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) {
+      .builder-shell { grid-template-columns: 180px 1fr 240px; }
+      .step-footer { left: 180px; right: 240px; }
+    }
+
+    @media (max-width: 800px) {
+      .builder-shell { grid-template-columns: 1fr; }
+      .step-sidebar, .summary-sidebar { display: none; }
+      .step-footer { left: 0; right: 0; }
+      .builder-main { max-height: none; padding-bottom: 5rem; }
+      .stat-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(6px); }
+      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="compendium/skills.html">Skills</a></li>
+    <li><a href="compendium/techniques.html">Techniques</a></li>
+    <li><a href="compendium/spells.html">Spells</a></li>
+    <li><a href="compendium/items.html">Items</a></li>
+    <li><a href="compendium/boons.html">Boons</a></li>
+    <li><a href="builder.html" class="active">Builder</a></li>
+    <li><a href="sheet.html">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="builder-shell">
+
+  <!-- ── STEP SIDEBAR ── -->
+  <aside class="step-sidebar">
+    <div class="step-sidebar-title">Character Creation</div>
+    <div id="stepNav"></div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="builder-main" id="builderMain">
+
+    <!-- STEP 1: IDENTITY -->
+    <div class="step-panel active" id="step1">
+      <div class="step-title">Identity</div>
+      <div class="step-subtitle">Name your character, choose their role, and pick a Starting Boon.</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Character Name</label>
+          <input type="text" id="charName" placeholder="e.g. Lusina Wesson">
+        </div>
+        <div class="form-group">
+          <label>Alias / Nickname</label>
+          <input type="text" id="charAlias" placeholder="Optional alias">
+        </div>
+        <div class="form-group">
+          <label>Race</label>
+          <input type="text" id="charRace" placeholder="e.g. Human, Vanir, Vampire…">
+        </div>
+        <div class="form-group">
+          <label>Age</label>
+          <input type="text" id="charAge" placeholder="e.g. 24 / appears mid-twenties">
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="charLocation" placeholder="Where do they reside?">
+        </div>
+        <div class="form-group">
+          <label>Combat Role</label>
+          <select id="charRole">
+            <option value="">— Select Role —</option>
+            <option value="Warrior">Warrior — Frontline protector</option>
+            <option value="Assassin">Assassin — Priority eliminator</option>
+            <option value="Destroyer">Destroyer — Area damage</option>
+            <option value="Support">Support — Healing &amp; buffs</option>
+            <option value="Disabler">Disabler — Crowd control</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Appearance</label>
+          <textarea id="charAppearance" placeholder="Describe how others see your character…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Personality</label>
+          <textarea id="charPersonality" placeholder="First impressions, habits, mannerisms…"></textarea>
+        </div>
+        <div class="form-group full">
+          <label>History</label>
+          <textarea id="charHistory" placeholder="Background, before they became who they are today…" style="min-height:120px"></textarea>
+        </div>
+      </div>
+
+      <div class="section-divider"><h2>Starting Boon</h2></div>
+      <p style="color:var(--text2);font-size:0.9rem;margin-bottom:1.25rem;font-style:italic">Every character receives one Starting Boon at no cost. Choose carefully — some restrict your build.</p>
+      <div class="boon-select-grid" id="boonGrid"></div>
+    </div>
+
+    <!-- STEP 2: ATTRIBUTES & STATS -->
+    <div class="step-panel" id="step2">
+      <div class="step-title">Attributes &amp; Stats</div>
+      <div class="step-subtitle">Allocate your Attribute Points across HP, Stamina, and Mana. Then spend Stat Points on your five combat stats.</div>
+
+      <div class="points-bar" id="pointsBar2">
+        <div class="points-item">
+          <div class="points-label">Attr Points Remaining</div>
+          <div class="points-val" id="attrRemaining">20</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Stat Points Remaining</div>
+          <div class="points-val" id="statRemaining">6</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Level</div>
+          <div style="display:flex;align-items:center;gap:0.4rem;margin-top:0.2rem">
+            <button class="stat-btn" id="btnLevelDown" onclick="adjustLevel(-1)">−</button>
+            <div class="points-val" id="levelDisp">1</div>
+            <button class="stat-btn" id="btnLevelUp"   onclick="adjustLevel(1)">+</button>
+          </div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">XP</div>
+          <div style="display:flex;align-items:center;gap:0.4rem;margin-top:0.2rem">
+            <button class="stat-btn" onclick="adjustXP(-1)">−</button>
+            <div class="points-val" id="xpDisp">0/10</div>
+            <button class="stat-btn" onclick="adjustXP(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"><h2>Attributes</h2></div>
+      <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1.25rem">Base: 20 HP / 10 Stamina / 0 Mana. Each Attribute Point adds 1 to the chosen pool. Technique Slots = Stamina. Spell Slots = Mana. Carry Capacity = Stamina.</p>
+
+      <div id="attrSliders"></div>
+
+      <div class="section-divider"><h2>Stats</h2></div>
+      <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1.25rem">All stats start at d4. Each Stat Point advances one stat one step along the die chain: d4 → d6 → d8 → d10 → d12 → d12+1 … d12+5. Max: d12+5.</p>
+
+      <div class="stat-grid" id="statGrid"></div>
+
+      <div class="section-divider"><h2>Derived Stats</h2></div>
+      <div class="points-bar" id="derivedBar" style="flex-wrap:wrap;gap:1.25rem 2rem">
+        <div class="points-item"><div class="points-label">Parry</div><div class="points-val" id="derivedParry">2</div></div>
+        <div class="points-item"><div class="points-label">Armor</div><div class="points-val" id="derivedArmor">0</div></div>
+        <div class="points-item"><div class="points-label">Ward</div><div class="points-val" id="derivedWard">0</div></div>
+        <div class="points-item"><div class="points-label">Movement</div><div class="points-val">6 sp</div></div>
+        <div class="points-item"><div class="points-label">Technique Slots</div><div class="points-val" id="derivedTSlots">10</div></div>
+        <div class="points-item"><div class="points-label">Spell Slots</div><div class="points-val" id="derivedSSlots">0</div></div>
+        <div class="points-item"><div class="points-label">Carry Cap</div><div class="points-val" id="derivedCarry">10</div></div>
+        <div class="points-item"><div class="points-label">Spell Range</div><div class="points-val" id="derivedSpellRange">2</div></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: SKILLS -->
+    <div class="step-panel" id="step3">
+      <div class="step-title">Skills &amp; Role</div>
+      <div class="step-subtitle">Spend 3 Skill Points. Each point advances one skill one rank. Reaching Master (3 pts) lets you choose a Mastery Perk.</div>
+
+      <div class="points-bar">
+        <div class="points-item">
+          <div class="points-label">Skill Points Remaining</div>
+          <div class="points-val" id="skillPtsRemaining">3</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Techniques Unlocked</div>
+          <div class="points-val" id="techsUnlocked">0</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Spells Unlocked</div>
+          <div class="points-val" id="spellsUnlocked">0</div>
+        </div>
+      </div>
+
+      <div class="section-divider"><h2>Physical Skills</h2></div>
+      <div id="physicalSkillRows"></div>
+      <div class="section-divider"><h2>Magic Skills</h2></div>
+      <div id="magicSkillRows"></div>
+      <div class="section-divider"><h2>Crafting</h2></div>
+      <div id="craftingSkillRows"></div>
+
+      <!-- Mastery perks appear here dynamically -->
+      <div id="perkSection"></div>
+    </div>
+
+    <!-- STEP 4: TECHNIQUES & SPELLS -->
+    <div class="step-panel" id="step4">
+      <div class="step-title">Techniques &amp; Spells</div>
+      <div class="step-subtitle">Learn and prepare abilities. You can learn as many as you can afford; you can only prepare (ready) as many as your slot total allows. Starting silver: 500 ₛ.</div>
+
+      <div class="points-bar">
+        <div class="points-item">
+          <div class="points-label">Silver Remaining</div>
+          <div class="points-val" id="silverDisplay">500 ₛ</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Technique Slots Used</div>
+          <div class="points-val" id="tSlotsUsed">0 / 0</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Spell Slots Used</div>
+          <div class="points-val" id="sSlotsUsed">0 / 0</div>
+        </div>
+      </div>
+
+      <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1.5rem;font-style:italic">
+        Click once to <span style="color:var(--gold2)">learn</span> an ability (costs silver). Click again to <span style="color:var(--teal2)">ready</span> it (uses slots). Click a third time to unlearn it and recover the silver.
+        Novice cost 50ₛ, Adept 100ₛ, Master 150ₛ.
+      </p>
+
+      <div id="abilitySections"></div>
+    </div>
+
+    <!-- STEP 5: EQUIPMENT & SUMMARY -->
+    <div class="step-panel" id="step5">
+      <div class="step-title">Equipment &amp; Summary</div>
+      <div class="step-subtitle">Purchase weapons, armor, and gear. Then review your completed character sheet.</div>
+
+      <div class="points-bar">
+        <div class="points-item">
+          <div class="points-label">Silver Remaining</div>
+          <div class="points-val" id="silverDisplay5">500 ₛ</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Weight Carried</div>
+          <div class="points-val" id="weightCarried">0</div>
+        </div>
+        <div class="points-item">
+          <div class="points-label">Carry Capacity</div>
+          <div class="points-val" id="carryCapDisp">10</div>
+        </div>
+      </div>
+
+      <div class="section-divider"><h2>Weapons</h2></div>
+      <div style="margin-bottom:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="filter-tag active" data-wcat="all-weapons">All</button>
+        <button class="filter-tag" data-wcat="simple_melee">Simple Melee</button>
+        <button class="filter-tag" data-wcat="cqc_melee">CQC Melee</button>
+        <button class="filter-tag" data-wcat="simple_ranged">Simple Ranged</button>
+        <button class="filter-tag" data-wcat="marksman_ranged">Marksman Ranged</button>
+      </div>
+      <div class="equip-grid" id="weaponGrid"></div>
+
+      <div class="section-divider" style="margin-top:2rem"><h2>Armor</h2></div>
+      <div class="equip-grid" id="armorGrid"></div>
+
+      <div class="section-divider" style="margin-top:2rem"><h2>Shields</h2></div>
+      <div class="equip-grid" id="shieldGrid"></div>
+
+      <div class="section-divider" style="margin-top:2rem"><h2>Character Summary</h2></div>
+      <div class="final-summary" id="finalSummary"></div>
+
+      <div class="github-section" id="githubSection">
+        <h3>💾 Save to GitHub</h3>
+        <div class="form-grid" style="margin-bottom:0.75rem">
+          <div class="form-group">
+            <label>GitHub Owner (username / org)</label>
+            <input type="text" id="ghOwner" placeholder="your-username">
+          </div>
+          <div class="form-group">
+            <label>Repository Name</label>
+            <input type="text" id="ghRepo" placeholder="tsr-characters">
+          </div>
+          <div class="form-group full">
+            <label>Personal Access Token (stored in browser only)</label>
+            <input type="text" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+          </div>
+        </div>
+        <button class="btn btn-gold" id="saveBtn">Save Character to GitHub</button>
+        <div id="githubStatus" style="margin-top:0.75rem"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── SUMMARY SIDEBAR ── -->
+  <aside class="summary-sidebar" id="summarySidebar">
+    <div id="summaryContent"></div>
+  </aside>
+
+</div>
+
+<!-- STEP FOOTER -->
+<div class="step-footer">
+  <button class="btn btn-ghost" id="btnBack">← Back</button>
+  <span id="stepIndicator" style="font-family:var(--font-head);font-size:0.7rem;letter-spacing:0.1em;color:var(--text3)">STEP 1 OF 5</span>
+  <button class="btn btn-gold" id="btnNext">Next →</button>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════
+// DATA LAYER
+// ════════════════════════════════════════════════════════════════════════
+
+let DATA = { skills: [], techniques: {}, spells: {}, items: {}, boons: [] };
+
+// ════════════════════════════════════════════════════════════════════════
+// CHARACTER STATE
+// ════════════════════════════════════════════════════════════════════════
+
+const DIE_CHAIN = ['d4','d6','d8','d10','d12','d12+1','d12+2','d12+3','d12+4','d12+5'];
+const DIE_NUM   = { d4:4, d6:6, d8:8, d10:10, d12:12, 'd12+1':13, 'd12+2':14, 'd12+3':15, 'd12+4':16, 'd12+5':17 };
+
+const DEFAULT_STATE = () => ({
+  // Identity
+  name: '', alias: '', race: '', age: '', location: '',
+  role: '', appearance: '', personality: '', history: '',
+  boon: null,
+
+  // Attributes (base + points spent)
+  hp: 20, stamina: 10, mana: 0,
+  // Stats
+  stats: { str: 0, dex: 0, vig: 0, mind: 0, wil: 0 }, // index into DIE_CHAIN
+  statPoints: 6,
+
+  // Skills
+  skillRanks: {},   // skill.id → 0,1,2,3
+  chosenPerks: {},  // skill.id → perk.id
+
+  // Abilities
+  learnedTechs: {}, // id → { id, skill, rank, slot_cost, cost_silver }
+  readiedTechs: [], // list of ids
+  learnedSpells: {},
+  readiedSpells: [],
+  silverSpent: 0,
+
+  // Equipment
+  weapons: [],      // list of item ids
+  armor: null,
+  shield: null,
+  equipSilverSpent: 0,
+
+  // Level
+  level: 1,
+  xp: 0,
+});
+
+let C = DEFAULT_STATE();
+let currentStep = 1;
+const TOTAL_STEPS = 5;
+
+const STEPS = [
+  { label: 'Identity',            icon: '👤' },
+  { label: 'Attributes & Stats',  icon: '⚡' },
+  { label: 'Skills',              icon: '📚' },
+  { label: 'Techniques & Spells', icon: '⚔️' },
+  { label: 'Equipment & Summary', icon: '🗡️' },
+];
+
+// ════════════════════════════════════════════════════════════════════════
+// COMPUTED / DERIVED
+// ════════════════════════════════════════════════════════════════════════
+
+function dieStr(statKey) {
+  const idx = C.stats[statKey] || 0;
+  return DIE_CHAIN[idx];
+}
+
+function dieNum(statKey) {
+  return DIE_NUM[dieStr(statKey)];
+}
+
+function derived() {
+  const dex = dieNum('dex');
+  const vig = dieNum('vig');
+  const wil = dieNum('wil');
+  const mind = dieNum('mind');
+  return {
+    parry:       2 + Math.floor(dex / 2),
+    armor:       Math.max(0, Math.floor(vig / 2) - 2),
+    ward:        Math.max(0, Math.floor(wil / 2) - 2),
+    spellRange:  2 + mind + wil,
+    techSlots:   C.stamina,
+    spellSlots:  C.mana,
+    carry:       C.stamina,
+  };
+}
+
+function silverRemaining() {
+  let base = 500;
+  // Ability costs
+  const ABILITY_COST = { novice: 50, adept: 100, master: 150 };
+  let spent = 0;
+  Object.values(C.learnedTechs).forEach(t => { spent += ABILITY_COST[t.rank] || 50; });
+  Object.values(C.learnedSpells).forEach(s => { spent += ABILITY_COST[s.rank] || 50; });
+  spent += C.equipSilverSpent;
+  return base - spent;
+}
+
+function techSlotsUsed() {
+  return C.readiedTechs.reduce((acc, id) => {
+    const t = C.learnedTechs[id];
+    return acc + (t ? t.slot_cost : 0);
+  }, 0);
+}
+
+function spellSlotsUsed() {
+  return C.readiedSpells.reduce((acc, id) => {
+    const s = C.learnedSpells[id];
+    return acc + (s ? s.slot_cost : 0);
+  }, 0);
+}
+
+function attrPointsUsed() {
+  return (C.hp - 20) + (C.stamina - 10) + (C.mana - 0);
+}
+
+function attrPointsRemaining() {
+  let bonus = 0;
+  if (C.boon === 'history-of-discipline') bonus = 10;
+  return 20 + bonus - attrPointsUsed();
+}
+
+function statPointsUsed() {
+  return Object.values(C.stats).reduce((a, v) => a + v, 0);
+}
+
+function statPointsRemaining() {
+  // Use level-computed total if available, fall back to C.statPoints for restored characters
+  const total = levelStatPoints ? levelStatPoints() : (C.statPoints || 6);
+  return total - statPointsUsed();
+}
+
+function skillPtsUsed() {
+  return Object.values(C.skillRanks).reduce((a, v) => a + v, 0);
+}
+
+function skillPtsRemaining() {
+  const total = levelSkillPoints ? levelSkillPoints() : (3 + (C.boon === 'history-of-discipline' ? 2 : 0));
+  return total - skillPtsUsed();
+}
+
+function unlockedSkills() {
+  // Returns set of skill ids with at least rank 1
+  const out = new Set();
+  Object.entries(C.skillRanks).forEach(([id, rank]) => { if (rank > 0) out.add(id); });
+  return out;
+}
+
+function skillForAbility(ability, type) {
+  // type: 'technique' or 'spell'
+  return ability.skill || ability.school;
+}
+
+function abilityUnlocked(ability, type) {
+  const key = type === 'technique' ? ability.skill : ability.school;
+  const rank = ability.rank; // 'novice','adept','master'
+  const rankNeeded = { novice: 1, adept: 2, master: 3 }[rank] || 1;
+  const skillKey = key.replace('-', '_'); // e.g. martial-arts → martial_arts
+  const charRank = C.skillRanks[key] || C.skillRanks[skillKey] || 0;
+  return charRank >= rankNeeded;
+}
+
+function equipWeight() {
+  let w = 0;
+  const allWeapons = [
+    ...DATA.items.weapons.simple_melee,
+    ...DATA.items.weapons.cqc_melee,
+    ...DATA.items.weapons.simple_ranged,
+    ...DATA.items.weapons.marksman_ranged,
+  ];
+  C.weapons.forEach(id => {
+    const found = allWeapons.find(w => w.id === id);
+    if (found) w += found.weight || 0;
+  });
+  if (C.armor) {
+    const found = DATA.items.armor.find(a => a.id === C.armor);
+    if (found) w += found.weight || 0;
+  }
+  if (C.shield) {
+    const found = DATA.items.shields.find(s => s.id === C.shield);
+    if (found) w += found.weight || 0;
+  }
+  return w;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// BOON RESTRICTIONS
+// ════════════════════════════════════════════════════════════════════════
+
+function boonBlocksMagic() { return C.boon === 'vow-of-ash'; }
+function boonBlocksPhysical() { return C.boon === 'rite-of-embers'; }
+
+const VOW_OF_ASH_BLOCKED  = new Set(['spellcrafting','anima','figment','dark','holy','void','thaumaturgy','nature']);
+const RITE_OF_EMBERS_BLOCKED = new Set(['cqc','marksmanship','endurance','martial-arts','martial_arts','tactics','savagery']);
+
+function skillAllowed(skillId) {
+  if (C.boon === 'vow-of-ash'    && VOW_OF_ASH_BLOCKED.has(skillId))    return false;
+  if (C.boon === 'rite-of-embers' && RITE_OF_EMBERS_BLOCKED.has(skillId)) return false;
+  return true;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STEP NAV
+// ════════════════════════════════════════════════════════════════════════
+
+function renderStepNav() {
+  const nav = document.getElementById('stepNav');
+  nav.innerHTML = STEPS.map((s, i) => {
+    const n = i + 1;
+    const isActive = n === currentStep;
+    const isDone   = n < currentStep;
+    return `
+      <div class="step-nav-item ${isActive ? 'active' : ''} ${isDone ? 'completed' : ''}"
+           onclick="goToStep(${n})">
+        <div class="step-num">${isDone ? '✓' : n}</div>
+        <div class="step-nav-label">${s.label}</div>
+      </div>`;
+  }).join('');
+}
+
+function goToStep(n) {
+  if (n < 1 || n > TOTAL_STEPS) return;
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  currentStep = n;
+  renderStepNav();
+  document.getElementById('stepIndicator').textContent = `STEP ${n} OF ${TOTAL_STEPS}`;
+  document.getElementById('btnBack').style.visibility = n === 1 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').textContent = n === TOTAL_STEPS ? 'Finish ✓' : 'Next →';
+  // Re-render current step
+  stepRenders[n]?.();
+  updateSidebar();
+  document.getElementById('builderMain').scrollTop = 0;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STEP 1 RENDER
+// ════════════════════════════════════════════════════════════════════════
+
+function renderStep1() {
+  // Re-sync inputs from state
+  document.getElementById('charName').value        = C.name;
+  document.getElementById('charAlias').value       = C.alias;
+  document.getElementById('charRace').value        = C.race;
+  document.getElementById('charAge').value         = C.age;
+  document.getElementById('charLocation').value    = C.location;
+  document.getElementById('charRole').value        = C.role;
+  document.getElementById('charAppearance').value  = C.appearance;
+  document.getElementById('charPersonality').value = C.personality;
+  document.getElementById('charHistory').value     = C.history;
+
+  // Boons
+  const grid = document.getElementById('boonGrid');
+  grid.innerHTML = DATA.boons.map(b => `
+    <div class="boon-select-card ${C.boon === b.id ? 'selected' : ''}"
+         onclick="selectBoon('${b.id}')">
+      <div class="boon-select-name">${b.name}</div>
+      <div class="boon-select-desc">${b.description}</div>
+      <div class="boon-select-effects">
+        ${b.effects.map(e => `<div>◆ ${e}</div>`).join('')}
+        ${b.restrictions?.length ? `<div style="margin-top:0.4rem;color:var(--red2)">${b.restrictions.map(r => `<div>✕ ${r}</div>`).join('')}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function selectBoon(id) {
+  const prev = C.boon;
+  C.boon = C.boon === id ? null : id;
+
+  // Reset stat floors when deselecting Gigantic
+  if (prev === 'gigantic' && C.boon !== 'gigantic') {
+    if (C.stats.str < 1) C.stats.str = 0;
+    if (C.stats.vig < 1) C.stats.vig = 0;
+  }
+
+  // Gigantic: Str and Vig start at d6 (index 1)
+  if (C.boon === 'gigantic') {
+    if ((C.stats.str || 0) < 1) C.stats.str = 1;
+    if ((C.stats.vig || 0) < 1) C.stats.vig = 1;
+  }
+
+  // Clear blocked skills if boon imposes restrictions
+  if (C.boon === 'vow-of-ash') {
+    VOW_OF_ASH_BLOCKED.forEach(s => { delete C.skillRanks[s]; });
+    C.mana = 0; // cannot increase mana
+  }
+  if (C.boon === 'rite-of-embers') {
+    RITE_OF_EMBERS_BLOCKED.forEach(s => { delete C.skillRanks[s]; });
+    C.stamina = 10; // cannot increase stamina
+  }
+
+  renderStep1();
+  updateSidebar();
+  autosave();
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STEP 2 RENDER
+// ════════════════════════════════════════════════════════════════════════
+
+function renderStep2() {
+  // Attribute sliders
+  const attrs = [
+    { key: 'hp',      label: 'Health (HP)',  base: 20, min: 0, max: 60, locked: false },
+    { key: 'stamina', label: 'Stamina',      base: 10, min: 0, max: 60, locked: boonBlocksPhysical() },
+    { key: 'mana',    label: 'Mana',         base: 0,  min: 0, max: 60, locked: boonBlocksMagic() },
+  ];
+
+  const remain = attrPointsRemaining();
+
+  document.getElementById('attrRemaining').textContent = remain;
+  document.getElementById('attrRemaining').className   = `points-val ${remain < 0 ? 'warn' : remain === 0 ? 'ok' : ''}`;
+  document.getElementById('statRemaining').textContent = statPointsRemaining();
+  document.getElementById('statRemaining').className   = `points-val ${statPointsRemaining() < 0 ? 'warn' : statPointsRemaining() === 0 ? 'ok' : ''}`;
+  document.getElementById('levelDisp').textContent     = C.level;
+  document.getElementById('xpDisp').textContent        = `${C.xp || 0}/10`;
+  document.getElementById('btnLevelDown').disabled     = C.level <= 1;
+  document.getElementById('btnLevelUp').disabled       = C.level >= 10;
+
+  document.getElementById('attrSliders').innerHTML = attrs.map(a => {
+    const val = C[a.key];
+    const spent = val - a.base;
+    return `
+      <div class="attr-row">
+        <div class="attr-name">${a.label}</div>
+        <input type="range" min="${a.base}" max="${a.base + 60}" value="${val}"
+               ${a.locked ? 'disabled' : ''}
+               oninput="setAttr('${a.key}', +this.value)">
+        <div class="attr-val">${val}</div>
+        <div class="attr-base">${spent >= 0 ? '+' : ''}${spent} pts</div>
+      </div>`;
+  }).join('');
+
+  // Stats
+  const statDefs = [
+    { key: 'str',  label: 'Strength' },
+    { key: 'dex',  label: 'Dexterity' },
+    { key: 'vig',  label: 'Vigor' },
+    { key: 'mind', label: 'Mind' },
+    { key: 'wil',  label: 'Willpower' },
+  ];
+
+  document.getElementById('statGrid').innerHTML = statDefs.map(s => {
+    const idx  = C.stats[s.key] || 0;
+    const min  = (s.key === 'str' || s.key === 'vig') && C.boon === 'gigantic' ? 1 : 0;
+    const maxIdx = 9;
+    return `
+      <div class="stat-box">
+        <div class="stat-name">${s.label}</div>
+        <div class="stat-die">${DIE_CHAIN[idx]}</div>
+        <div class="stat-controls">
+          <button class="stat-btn" ${idx <= min ? 'disabled' : ''}
+                  onclick="adjustStat('${s.key}', -1)">−</button>
+          <span style="font-size:0.75rem;color:var(--text3)">${idx} pt${idx !== 1 ? 's' : ''}</span>
+          <button class="stat-btn" ${idx >= maxIdx || statPointsRemaining() <= 0 ? 'disabled' : ''}
+                  onclick="adjustStat('${s.key}', 1)">+</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Derived
+  const d = derived();
+  document.getElementById('derivedParry').textContent      = d.parry;
+  document.getElementById('derivedArmor').textContent      = d.armor;
+  document.getElementById('derivedWard').textContent       = d.ward;
+  document.getElementById('derivedTSlots').textContent     = d.techSlots;
+  document.getElementById('derivedSSlots').textContent     = d.spellSlots;
+  document.getElementById('derivedCarry').textContent      = d.carry;
+  document.getElementById('derivedSpellRange').textContent = d.spellRange;
+}
+
+function setAttr(key, val) {
+  const bases = { hp: 20, stamina: 10, mana: 0 };
+  const base = bases[key];
+  const oldVal = C[key];
+  const delta = val - oldVal;
+  if (attrPointsRemaining() - delta < 0) {
+    val = oldVal + attrPointsRemaining();
+  }
+  if (val < base) val = base;
+  C[key] = val;
+  renderStep2();
+  updateSidebar();
+  autosave();
+}
+
+function adjustStat(key, delta) {
+  const cur = C.stats[key] || 0;
+  const min  = (key === 'str' || key === 'vig') && C.boon === 'gigantic' ? 1 : 0;
+  const newVal = Math.max(min, Math.min(9, cur + delta));
+  if (delta > 0 && statPointsRemaining() <= 0) return;
+  C.stats[key] = newVal;
+  renderStep2();
+  updateSidebar();
+  autosave();
+}
+
+function adjustLevel(delta) {
+  C.level = Math.max(1, Math.min(10, (C.level || 1) + delta));
+  C.statPoints = levelStatPoints();
+  renderStep2();
+  updateSidebar();
+  autosave();
+}
+
+function adjustXP(delta) {
+  C.xp = Math.max(0, Math.min(9, (C.xp || 0) + delta));
+  renderStep2();
+  autosave();
+}
+
+function levelStatPoints() {
+  // Base 6, +1 per level after 1, +1 bonus at levels 4, 7, 10
+  const lvl = C.level || 1;
+  let pts = 6 + (lvl - 1);
+  if (lvl >= 4) pts++;
+  if (lvl >= 7) pts++;
+  if (lvl >= 10) pts++;
+  return pts;
+}
+
+function levelSkillPoints() {
+  const lvl = C.level || 1;
+  let pts = 3 + (lvl - 1);
+  if (C.boon === 'history-of-discipline') {
+    pts += 2;
+    if (lvl >= 4) pts += 1;
+  }
+  return pts;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STEP 3 RENDER
+// ════════════════════════════════════════════════════════════════════════
+
+function renderStep3() {
+  document.getElementById('skillPtsRemaining').textContent = skillPtsRemaining();
+
+  let techCount = 0, spellCount = 0;
+  DATA.skills.forEach(s => {
+    const rank = C.skillRanks[s.id] || 0;
+    if (rank > 0) {
+      if (s.category === 'Physical' || s.category === 'Crafting') {
+        // Count unlocked techniques
+        const skillTechs = DATA.techniques[s.id] || DATA.techniques[s.id.replace('-','_')];
+        if (skillTechs) {
+          if (rank >= 1) techCount += (skillTechs.novice || []).length;
+          if (rank >= 2) techCount += (skillTechs.adept  || []).length;
+          if (rank >= 3) techCount += (skillTechs.master || []).length;
+        }
+      } else {
+        const school = DATA.spells[s.id];
+        if (school) {
+          if (rank >= 1) spellCount += (school.novice || []).length;
+          if (rank >= 2) spellCount += (school.adept  || []).length;
+          if (rank >= 3) spellCount += (school.master || []).length;
+        }
+      }
+    }
+  });
+
+  document.getElementById('techsUnlocked').textContent  = techCount;
+  document.getElementById('spellsUnlocked').textContent = spellCount;
+
+  const cats = { Physical: 'physicalSkillRows', Magic: 'magicSkillRows', Crafting: 'craftingSkillRows' };
+
+  Object.entries(cats).forEach(([cat, elId]) => {
+    const el = document.getElementById(elId);
+    const skills = DATA.skills.filter(s => s.category === cat);
+
+    el.innerHTML = skills.map(skill => {
+      const rank = C.skillRanks[skill.id] || 0;
+      const allowed = skillAllowed(skill.id);
+      const pips = ['N','A','M'].map((label, i) => {
+        const rank_names = ['novice','adept','master'];
+        const filled = rank >= i + 1;
+        return `<div class="rank-pip ${filled ? 'filled-' + rank_names[i] : ''}"
+          onclick="setSkillRank('${skill.id}', ${i+1})"
+          title="${rank_names[i]}: ${i+1} pt">${label}</div>`;
+      }).join('');
+
+      return `
+        <div class="skill-row" style="${!allowed ? 'opacity:0.35;pointer-events:none' : ''}">
+          <div>
+            <div class="skill-row-name">${skill.name}</div>
+            <div class="skill-row-cat">${skill.description.slice(0,60)}…</div>
+          </div>
+          <div class="rank-pip-row">${pips}</div>
+        </div>`;
+    }).join('');
+  });
+
+  // Mastery perks
+  renderPerkChoices();
+}
+
+function setSkillRank(skillId, newRank) {
+  const cur = C.skillRanks[skillId] || 0;
+  if (!skillAllowed(skillId)) return;
+
+  // Toggle: clicking same rank sets to 0, or reduce by 1
+  let target = newRank;
+  if (cur === newRank) target = newRank - 1;
+
+  const delta = target - cur;
+  if (delta > 0 && skillPtsRemaining() < delta) return; // not enough points
+
+  C.skillRanks[skillId] = target;
+  if (target < 3) delete C.chosenPerks[skillId]; // clear perk if no longer master
+
+  // Remove abilities from locked skills
+  pruneAbilities();
+
+  renderStep3();
+  updateSidebar();
+  autosave();
+}
+
+function renderPerkChoices() {
+  const perkEl = document.getElementById('perkSection');
+  const masterSkills = DATA.skills.filter(s => (C.skillRanks[s.id] || 0) === 3 && s.ranks?.master?.perks?.length);
+
+  if (!masterSkills.length) {
+    perkEl.innerHTML = '';
+    return;
+  }
+
+  perkEl.innerHTML = `
+    <div class="section-divider" style="margin-top:2rem"><h2>Mastery Perks</h2></div>
+    <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1.25rem;font-style:italic">You've reached Master rank in one or more skills. Choose your mastery perk for each.</p>
+    ${masterSkills.map(skill => `
+      <div style="margin-bottom:1.5rem">
+        <div style="font-family:var(--font-head);font-size:0.75rem;letter-spacing:0.1em;color:var(--gold);margin-bottom:0.65rem">${skill.name} — Mastery Perk</div>
+        <div class="perk-choice-grid">
+          ${skill.ranks.master.perks.map(p => `
+            <div class="perk-choice-card ${C.chosenPerks[skill.id] === p.id ? 'selected' : ''}"
+                 onclick="choosePerk('${skill.id}', '${p.id}')">
+              <div class="perk-choice-name">${p.name}</div>
+              <div class="perk-choice-desc">${p.description}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    `).join('')}`;
+}
+
+function choosePerk(skillId, perkId) {
+  C.chosenPerks[skillId] = C.chosenPerks[skillId] === perkId ? undefined : perkId;
+  renderPerkChoices();
+  updateSidebar();
+  autosave();
+}
+
+function pruneAbilities() {
+  // Remove learned/readied techs/spells from skills that lost their rank
+  Object.keys(C.learnedTechs).forEach(id => {
+    const t = C.learnedTechs[id];
+    if (!abilityUnlocked(t, 'technique')) {
+      delete C.learnedTechs[id];
+      C.readiedTechs = C.readiedTechs.filter(r => r !== id);
+    }
+  });
+  Object.keys(C.learnedSpells).forEach(id => {
+    const s = C.learnedSpells[id];
+    if (!abilityUnlocked(s, 'spell')) {
+      delete C.learnedSpells[id];
+      C.readiedSpells = C.readiedSpells.filter(r => r !== id);
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STEP 4 RENDER
+// ════════════════════════════════════════════════════════════════════════
+
+const ABILITY_COST = { novice: 50, adept: 100, master: 150 };
+
+function renderStep4() {
+  const d = derived();
+  const tSlots  = d.techSlots;
+  const sSlots  = d.spellSlots;
+  const tUsed   = techSlotsUsed();
+  const sUsed   = spellSlotsUsed();
+  const silver  = silverRemaining();
+
+  document.getElementById('silverDisplay').textContent = silver + ' ₛ';
+  document.getElementById('tSlotsUsed').textContent    = `${tUsed} / ${tSlots}`;
+  document.getElementById('sSlotsUsed').textContent    = `${sUsed} / ${sSlots}`;
+  document.getElementById('tSlotsUsed').className      = `points-val ${tUsed > tSlots ? 'warn' : ''}`;
+  document.getElementById('sSlotsUsed').className      = `points-val ${sUsed > sSlots ? 'warn' : ''}`;
+
+  const container = document.getElementById('abilitySections');
+  container.innerHTML = '';
+
+  // Techniques
+  const physicalSkills = DATA.skills.filter(s => s.category === 'Physical' || s.category === 'Crafting');
+  const techSkillsWithRank = physicalSkills.filter(s => (C.skillRanks[s.id] || 0) > 0);
+
+  if (techSkillsWithRank.length) {
+    const sec = document.createElement('div');
+    sec.className = 'ability-section';
+    sec.innerHTML = `<h3>Techniques <span class="slot-meter ${tUsed > tSlots ? 'over' : ''}">${tUsed}/${tSlots} slots</span></h3>`;
+
+    techSkillsWithRank.forEach(skill => {
+      const techData = DATA.techniques[skill.id] || DATA.techniques[skill.id.replace(/-/g,'_')];
+      if (!techData) return;
+      const rank = C.skillRanks[skill.id] || 0;
+      const availRanks = ['novice','adept','master'].slice(0, rank);
+
+      availRanks.forEach(rankName => {
+        const techs = techData[rankName] || [];
+        if (!techs.length) return;
+        const rankLabel = document.createElement('div');
+        rankLabel.innerHTML = `<div style="font-family:var(--font-head);font-size:0.68rem;letter-spacing:0.1em;color:var(--text3);margin:0.75rem 0 0.4rem">${skill.name} — ${rankName.charAt(0).toUpperCase()+rankName.slice(1)}</div>`;
+        sec.appendChild(rankLabel);
+        const list = document.createElement('div');
+        list.className = 'ability-list';
+        techs.forEach(t => {
+          const learned  = !!C.learnedTechs[t.id];
+          const readied  = C.readiedTechs.includes(t.id);
+          const cost = ABILITY_COST[rankName];
+          const affordable = silver >= cost || learned;
+          const canReady   = tSlots - tUsed >= t.slot_cost || readied;
+
+          const card = document.createElement('div');
+          card.className = `ability-card ${readied ? 'readied' : learned ? 'learned' : ''} ${!affordable && !learned ? 'locked' : ''}`;
+          card.innerHTML = `
+            <div class="ability-card-slot">Slot ${t.slot_cost}</div>
+            <div class="ability-card-name">${t.name}</div>
+            <div class="ability-card-cost">${cost}ₛ · ${rankName}</div>
+            <div class="ability-card-desc">${t.description}</div>`;
+          card.addEventListener('click', () => toggleAbility(t, skill.id, rankName, 'tech'));
+          list.appendChild(card);
+        });
+        sec.appendChild(list);
+      });
+    });
+
+    container.appendChild(sec);
+  }
+
+  // Spells
+  const magicSkills = DATA.skills.filter(s => s.category === 'Magic');
+  const spellSkillsWithRank = magicSkills.filter(s => (C.skillRanks[s.id] || 0) > 0);
+
+  if (spellSkillsWithRank.length) {
+    const sec = document.createElement('div');
+    sec.className = 'ability-section';
+    sec.innerHTML = `<h3>Spells <span class="slot-meter ${sUsed > sSlots ? 'over' : ''}">${sUsed}/${sSlots} slots</span></h3>`;
+
+    spellSkillsWithRank.forEach(skill => {
+      const schoolData = DATA.spells[skill.id];
+      if (!schoolData) return;
+      const rank = C.skillRanks[skill.id] || 0;
+      const availRanks = ['novice','adept','master'].slice(0, rank);
+
+      availRanks.forEach(rankName => {
+        const spells = schoolData[rankName] || [];
+        if (!spells.length) return;
+        const rankLabel = document.createElement('div');
+        rankLabel.innerHTML = `<div style="font-family:var(--font-head);font-size:0.68rem;letter-spacing:0.1em;color:var(--text3);margin:0.75rem 0 0.4rem">${skill.name} — ${rankName.charAt(0).toUpperCase()+rankName.slice(1)}</div>`;
+        sec.appendChild(rankLabel);
+        const list = document.createElement('div');
+        list.className = 'ability-list';
+        spells.forEach(s => {
+          const learned  = !!C.learnedSpells[s.id];
+          const readied  = C.readiedSpells.includes(s.id);
+          const cost = ABILITY_COST[rankName];
+          const affordable = silver >= cost || learned;
+          const canReady   = sSlots - sUsed >= s.slot_cost || readied;
+
+          const card = document.createElement('div');
+          card.className = `ability-card ${readied ? 'readied' : learned ? 'learned' : ''} ${!affordable && !learned ? 'locked' : ''}`;
+          card.innerHTML = `
+            <div class="ability-card-slot">Slot ${s.slot_cost}</div>
+            <div class="ability-card-name">${s.name}</div>
+            <div class="ability-card-cost">${cost}ₛ · ${rankName}</div>
+            <div class="ability-card-desc">${s.description}</div>`;
+          card.addEventListener('click', () => toggleAbility(s, skill.id, rankName, 'spell'));
+          list.appendChild(card);
+        });
+        sec.appendChild(list);
+      });
+    });
+
+    container.appendChild(sec);
+  }
+
+  if (!techSkillsWithRank.length && !spellSkillsWithRank.length) {
+    container.innerHTML = '<div class="empty-state">No abilities available. Go back to Step 3 and invest in skills first.</div>';
+  }
+}
+
+function toggleAbility(ability, skillId, rankName, type) {
+  const id = ability.id;
+  const cost = ABILITY_COST[rankName];
+  const d = derived();
+
+  if (type === 'tech') {
+    const readied = C.readiedTechs.includes(id);
+    const learned = !!C.learnedTechs[id];
+
+    if (!learned) {
+      // Learn it
+      if (silverRemaining() < cost) return;
+      C.learnedTechs[id] = { ...ability, skill: skillId, rank: rankName };
+    } else if (learned && !readied) {
+      // Ready it
+      if (techSlotsUsed() + ability.slot_cost > d.techSlots) return;
+      C.readiedTechs.push(id);
+    } else {
+      // Unlearn: remove from ready first, then learned, refund silver
+      C.readiedTechs = C.readiedTechs.filter(r => r !== id);
+      delete C.learnedTechs[id];
+    }
+  } else {
+    const readied = C.readiedSpells.includes(id);
+    const learned = !!C.learnedSpells[id];
+
+    if (!learned) {
+      if (silverRemaining() < cost) return;
+      C.learnedSpells[id] = { ...ability, school: skillId, rank: rankName };
+    } else if (learned && !readied) {
+      if (spellSlotsUsed() + ability.slot_cost > d.spellSlots) return;
+      C.readiedSpells.push(id);
+    } else {
+      C.readiedSpells = C.readiedSpells.filter(r => r !== id);
+      delete C.learnedSpells[id];
+    }
+  }
+
+  renderStep4();
+  updateSidebar();
+  autosave();
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// STEP 5 RENDER
+// ════════════════════════════════════════════════════════════════════════
+
+function renderStep5() {
+  const silver = silverRemaining();
+  document.getElementById('silverDisplay5').textContent = silver + ' ₛ';
+  document.getElementById('weightCarried').textContent  = equipWeight();
+  document.getElementById('carryCapDisp').textContent   = derived().carry;
+
+  renderWeaponGrid();
+  renderArmorGrid();
+  renderShieldGrid();
+  renderFinalSummary();
+  loadGithubCreds();
+}
+
+let weaponCatFilter = 'all-weapons';
+
+function renderWeaponGrid() {
+  const allWeapons = [
+    ...DATA.items.weapons.simple_melee,
+    ...DATA.items.weapons.cqc_melee,
+    ...DATA.items.weapons.simple_ranged,
+    ...DATA.items.weapons.marksman_ranged,
+  ];
+
+  const filtered = weaponCatFilter === 'all-weapons'
+    ? allWeapons
+    : DATA.items.weapons[weaponCatFilter] || [];
+
+  const silver = silverRemaining();
+  const grid = document.getElementById('weaponGrid');
+  grid.innerHTML = filtered.map(w => {
+    const selected = C.weapons.includes(w.id);
+    const affordable = silver >= w.cost || selected;
+    return `
+      <div class="equip-card ${selected ? 'selected' : ''} ${!affordable ? 'locked' : ''}"
+           onclick="toggleWeapon('${w.id}', ${w.cost})">
+        <div class="equip-card-name">${w.name}</div>
+        <div class="equip-card-stats">${w.damage} · Wt ${w.weight} · Min Str ${w.min_str}</div>
+        <div class="equip-card-cost">${w.cost} ₛ</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleWeapon(id, cost) {
+  if (C.weapons.includes(id)) {
+    C.weapons = C.weapons.filter(w => w !== id);
+    C.equipSilverSpent -= cost;
+  } else {
+    if (silverRemaining() < cost) return;
+    C.weapons.push(id);
+    C.equipSilverSpent += cost;
+  }
+  renderStep5();
+  autosave();
+}
+
+function renderArmorGrid() {
+  const silver = silverRemaining();
+  document.getElementById('armorGrid').innerHTML = DATA.items.armor.map(a => {
+    const selected = C.armor === a.id;
+    const affordable = silver >= a.cost || selected;
+    return `
+      <div class="equip-card ${selected ? 'selected' : ''} ${!affordable ? 'locked' : ''}"
+           onclick="selectArmor('${a.id}', ${a.cost})">
+        <div class="equip-card-name">${a.name}</div>
+        <div class="equip-card-stats">${a.bonus || '—'} · ${a.type} · Wt ${a.weight}</div>
+        <div class="equip-card-cost">${a.cost} ₛ</div>
+      </div>`;
+  }).join('');
+}
+
+function selectArmor(id, cost) {
+  if (C.armor === id) {
+    const old = DATA.items.armor.find(a => a.id === C.armor);
+    C.equipSilverSpent -= old?.cost || 0;
+    C.armor = null;
+  } else {
+    if (silverRemaining() < cost) return;
+    if (C.armor) {
+      const old = DATA.items.armor.find(a => a.id === C.armor);
+      C.equipSilverSpent -= old?.cost || 0;
+    }
+    C.armor = id;
+    C.equipSilverSpent += cost;
+  }
+  renderStep5();
+  autosave();
+}
+
+function renderShieldGrid() {
+  const silver = silverRemaining();
+  document.getElementById('shieldGrid').innerHTML = DATA.items.shields.map(s => {
+    const selected = C.shield === s.id;
+    const affordable = silver >= s.cost || selected;
+    return `
+      <div class="equip-card ${selected ? 'selected' : ''} ${!affordable ? 'locked' : ''}"
+           onclick="selectShield('${s.id}', ${s.cost})">
+        <div class="equip-card-name">${s.name}</div>
+        <div class="equip-card-stats">${s.bonus} · Min Str ${s.min_str} · Wt ${s.weight}</div>
+        <div class="equip-card-cost">${s.cost} ₛ</div>
+      </div>`;
+  }).join('');
+}
+
+function selectShield(id, cost) {
+  if (C.shield === id) {
+    const old = DATA.items.shields.find(s => s.id === C.shield);
+    C.equipSilverSpent -= old?.cost || 0;
+    C.shield = null;
+  } else {
+    if (silverRemaining() < cost) return;
+    if (C.shield) {
+      const old = DATA.items.shields.find(s => s.id === C.shield);
+      C.equipSilverSpent -= old?.cost || 0;
+    }
+    C.shield = id;
+    C.equipSilverSpent += cost;
+  }
+  renderStep5();
+  autosave();
+}
+
+function renderFinalSummary() {
+  const d = derived();
+
+  // Armor bonus
+  let armorBonus = d.armor;
+  let parryBonus = d.parry;
+  if (C.armor) {
+    const a = DATA.items.armor.find(x => x.id === C.armor);
+    if (a?.bonus) {
+      const armorMatch = a.bonus.match(/Armor\+(\d+)/);
+      const parryMatch = a.bonus.match(/Parry\+(\d+)/);
+      if (armorMatch) armorBonus += parseInt(armorMatch[1]);
+      if (parryMatch) parryBonus += parseInt(parryMatch[1]);
+    }
+  }
+  if (C.shield) {
+    const s = DATA.items.shields.find(x => x.id === C.shield);
+    if (s?.bonus) {
+      const m = s.bonus.match(/Parry\+(\d+)/);
+      if (m) parryBonus += parseInt(m[1]);
+    }
+  }
+
+  const boonObj = DATA.boons.find(b => b.id === C.boon);
+  const armorObj = DATA.items.armor.find(a => a.id === C.armor);
+  const skillList = DATA.skills.filter(s => (C.skillRanks[s.id] || 0) > 0);
+  const SKILL_LABELS = { 0:'—', 1:'Novice', 2:'Adept', 3:'Master' };
+
+  document.getElementById('finalSummary').innerHTML = `
+    <div class="final-card" style="grid-column:1/-1">
+      <div class="final-card-title">Identity</div>
+      <div style="font-family:var(--font-head);font-size:1.2rem;color:var(--gold2);margin-bottom:0.25rem">${C.name || '—'}</div>
+      <div style="color:var(--text2);font-size:0.9rem">
+        ${C.race || '—'} · Level ${C.level} (${C.xp || 0}/10 XP) · ${C.role || '—'}
+        ${C.boon ? ` · <em>${boonObj?.name || C.boon}</em>` : ''}
+      </div>
+    </div>
+
+    <div class="final-card">
+      <div class="final-card-title">Attributes</div>
+      <div class="quick-ref-row"><span class="label">Health</span><span class="val">${C.hp}</span></div>
+      <div class="quick-ref-row"><span class="label">Stamina</span><span class="val">${C.stamina}</span></div>
+      <div class="quick-ref-row"><span class="label">Mana</span><span class="val">${C.mana}</span></div>
+    </div>
+
+    <div class="final-card">
+      <div class="final-card-title">Stats</div>
+      ${['str','dex','vig','mind','wil'].map(k => `
+        <div class="quick-ref-row">
+          <span class="label">${{str:'Strength',dex:'Dexterity',vig:'Vigor',mind:'Mind',wil:'Willpower'}[k]}</span>
+          <span class="val">${dieStr(k)}</span>
+        </div>`).join('')}
+    </div>
+
+    <div class="final-card">
+      <div class="final-card-title">Quick Reference</div>
+      <div class="quick-ref-row"><span class="label">Parry</span><span class="val">${parryBonus}</span></div>
+      <div class="quick-ref-row"><span class="label">Armor</span><span class="val">${armorBonus}</span></div>
+      <div class="quick-ref-row"><span class="label">Ward</span><span class="val">${d.ward}</span></div>
+      <div class="quick-ref-row"><span class="label">Spell Range</span><span class="val">${d.spellRange}</span></div>
+      <div class="quick-ref-row"><span class="label">Movement</span><span class="val">6 spaces</span></div>
+      <div class="quick-ref-row"><span class="label">Technique Slots</span><span class="val">${techSlotsUsed()} / ${d.techSlots}</span></div>
+      <div class="quick-ref-row"><span class="label">Spell Slots</span><span class="val">${spellSlotsUsed()} / ${d.spellSlots}</span></div>
+      <div class="quick-ref-row"><span class="label">Silver Remaining</span><span class="val">${silverRemaining()} ₛ</span></div>
+    </div>
+
+    <div class="final-card">
+      <div class="final-card-title">Skills</div>
+      ${skillList.length ? skillList.map(s => `
+        <div class="quick-ref-row">
+          <span class="label">${s.name}</span>
+          <span class="val">${SKILL_LABELS[C.skillRanks[s.id]]}</span>
+        </div>`).join('') : '<div style="color:var(--text3);font-style:italic;font-size:0.85rem">No skills selected</div>'}
+    </div>
+
+    <div class="final-card">
+      <div class="final-card-title">Equipment</div>
+      ${C.weapons.length ? C.weapons.map(id => {
+        const allW = [...DATA.items.weapons.simple_melee,...DATA.items.weapons.cqc_melee,...DATA.items.weapons.simple_ranged,...DATA.items.weapons.marksman_ranged];
+        const w = allW.find(x => x.id === id);
+        return `<div class="quick-ref-row"><span class="label">${w?.name || id}</span><span class="val">${w?.damage || ''}</span></div>`;
+      }).join('') : '<div style="color:var(--text3);font-style:italic;font-size:0.85rem">No weapons</div>'}
+      ${C.armor ? `<div class="quick-ref-row"><span class="label">${armorObj?.name || C.armor}</span><span class="val">${armorObj?.type || ''}</span></div>` : ''}
+      ${C.shield ? (() => { const s = DATA.items.shields.find(x => x.id === C.shield); return `<div class="quick-ref-row"><span class="label">${s?.name || C.shield}</span><span class="val">${s?.bonus || ''}</span></div>`; })() : ''}
+    </div>
+
+    <div class="final-card" style="grid-column:1/-1">
+      <div class="final-card-title">Readied Techniques (${C.readiedTechs.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.25rem">
+        ${C.readiedTechs.map(id => {
+          const t = C.learnedTechs[id];
+          return t ? `<span class="badge badge-rank-${t.rank}">${t.name}</span>` : '';
+        }).join('') || '<span style="color:var(--text3);font-style:italic;font-size:0.85rem">None readied</span>'}
+      </div>
+      ${Object.keys(C.learnedTechs).filter(id => !C.readiedTechs.includes(id)).length ? `
+        <div style="margin-top:0.6rem;font-family:var(--font-head);font-size:0.62rem;letter-spacing:0.1em;color:var(--text3);margin-bottom:0.35rem">LEARNED (NOT READIED)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem">
+          ${Object.keys(C.learnedTechs).filter(id => !C.readiedTechs.includes(id)).map(id => {
+            const t = C.learnedTechs[id];
+            return `<span class="badge badge-type">${t.name}</span>`;
+          }).join('')}
+        </div>` : ''}
+    </div>
+
+    <div class="final-card" style="grid-column:1/-1">
+      <div class="final-card-title">Readied Spells (${C.readiedSpells.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-top:0.25rem">
+        ${C.readiedSpells.map(id => {
+          const s = C.learnedSpells[id];
+          return s ? `<span class="badge badge-rank-${s.rank}">${s.name}</span>` : '';
+        }).join('') || '<span style="color:var(--text3);font-style:italic;font-size:0.85rem">None readied</span>'}
+      </div>
+      ${Object.keys(C.learnedSpells).filter(id => !C.readiedSpells.includes(id)).length ? `
+        <div style="margin-top:0.6rem;font-family:var(--font-head);font-size:0.62rem;letter-spacing:0.1em;color:var(--text3);margin-bottom:0.35rem">LEARNED (NOT READIED)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem">
+          ${Object.keys(C.learnedSpells).filter(id => !C.readiedSpells.includes(id)).map(id => {
+            const s = C.learnedSpells[id];
+            return `<span class="badge badge-type">${s.name}</span>`;
+          }).join('')}
+        </div>` : ''}
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// SUMMARY SIDEBAR
+// ════════════════════════════════════════════════════════════════════════
+
+function updateSidebar() {
+  const d = derived();
+  const boonObj = DATA.boons.find(b => b.id === C.boon);
+  const RANK_LABELS = { 0:'—', 1:'Novice', 2:'Adept', 3:'Master' };
+  const skillList = DATA.skills.filter(s => (C.skillRanks[s.id] || 0) > 0);
+
+  document.getElementById('summaryContent').innerHTML = `
+    <div class="summary-section">
+      <div class="summary-name">${C.name || 'Unnamed'}</div>
+      <div class="summary-role">Lv.${C.level || 1} ${C.role || 'No role selected'}${C.race ? ' · ' + C.race : ''}</div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-section-title">Boon</div>
+      <div style="font-size:0.82rem;color:var(--text)">${boonObj?.name || '—'}</div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-section-title">Attributes</div>
+      <div class="summary-row"><span>HP</span><span>${C.hp}</span></div>
+      <div class="summary-row"><span>Stamina</span><span>${C.stamina}</span></div>
+      <div class="summary-row"><span>Mana</span><span>${C.mana}</span></div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-section-title">Stats</div>
+      <div class="summary-row"><span>Str</span><span>${dieStr('str')}</span></div>
+      <div class="summary-row"><span>Dex</span><span>${dieStr('dex')}</span></div>
+      <div class="summary-row"><span>Vig</span><span>${dieStr('vig')}</span></div>
+      <div class="summary-row"><span>Mind</span><span>${dieStr('mind')}</span></div>
+      <div class="summary-row"><span>Wil</span><span>${dieStr('wil')}</span></div>
+    </div>
+
+    <div class="summary-section">
+      <div class="summary-section-title">Quick Ref</div>
+      <div class="summary-row"><span>Parry</span><span>${d.parry}</span></div>
+      <div class="summary-row"><span>Armor</span><span>${d.armor}</span></div>
+      <div class="summary-row"><span>Ward</span><span>${d.ward}</span></div>
+      <div class="summary-row"><span>Tech Slots</span><span>${techSlotsUsed()}/${d.techSlots}</span></div>
+      <div class="summary-row"><span>Spell Slots</span><span>${spellSlotsUsed()}/${d.spellSlots}</span></div>
+      <div class="summary-row"><span>Silver</span><span>${silverRemaining()} ₛ</span></div>
+    </div>
+
+    ${skillList.length ? `
+      <div class="summary-section">
+        <div class="summary-section-title">Skills</div>
+        ${skillList.map(s => `
+          <div class="summary-row">
+            <span>${s.name}</span>
+            <span>${RANK_LABELS[C.skillRanks[s.id]]}</span>
+          </div>`).join('')}
+      </div>` : ''}
+
+    ${C.readiedTechs.length || C.readiedSpells.length ? `
+      <div class="summary-section">
+        <div class="summary-section-title">Readied</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:0.2rem">
+          ${C.readiedTechs.map(id => {
+            const t = C.learnedTechs[id];
+            return t ? `<span class="summary-ability-tag readied">${t.name}</span>` : '';
+          }).join('')}
+          ${C.readiedSpells.map(id => {
+            const s = C.learnedSpells[id];
+            return s ? `<span class="summary-ability-tag readied">${s.name}</span>` : '';
+          }).join('')}
+        </div>
+      </div>` : ''}
+  `;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// GITHUB SAVE
+// ════════════════════════════════════════════════════════════════════════
+
+function loadGithubCreds() {
+  document.getElementById('ghOwner').value = localStorage.getItem('tsr_gh_owner') || '';
+  document.getElementById('ghRepo').value  = localStorage.getItem('tsr_gh_repo')  || '';
+  document.getElementById('ghToken').value = localStorage.getItem('tsr_gh_token') || '';
+}
+
+function setStatus(msg, type) {
+  const el = document.getElementById('githubStatus');
+  el.innerHTML = `<div class="github-status ${type}">${msg}</div>`;
+}
+
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  const owner = document.getElementById('ghOwner').value.trim();
+  const repo  = document.getElementById('ghRepo').value.trim();
+  const token = document.getElementById('ghToken').value.trim();
+
+  if (!owner || !repo || !token) {
+    setStatus('Please fill in all GitHub fields.', 'err');
+    return;
+  }
+  if (!C.name) {
+    setStatus('Character must have a name before saving.', 'err');
+    return;
+  }
+
+  // Persist creds (token is sensitive but user has opted in)
+  localStorage.setItem('tsr_gh_owner', owner);
+  localStorage.setItem('tsr_gh_repo',  repo);
+  localStorage.setItem('tsr_gh_token', token);
+
+  const slug = C.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g,'');
+  const path = `characters/${slug}.json`;
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(C, null, 2))));
+  const apiUrl  = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+
+  setStatus('Saving…', 'info');
+  document.getElementById('saveBtn').disabled = true;
+
+  try {
+    // Check if file exists (to get SHA for update)
+    let sha = null;
+    const getRes = await fetch(apiUrl, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.v3+json' }
+    });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
+    }
+
+    const body = { message: `${sha ? 'Update' : 'Create'} character: ${C.name}`, content };
+    if (sha) body.sha = sha;
+
+    const res = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (res.ok) {
+      setStatus(`✓ Character saved to <code>${path}</code>`, 'ok');
+    } else {
+      const err = await res.json();
+      setStatus(`Error: ${err.message}`, 'err');
+    }
+  } catch (e) {
+    setStatus(`Error: ${e.message}`, 'err');
+  } finally {
+    document.getElementById('saveBtn').disabled = false;
+  }
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// IDENTITY INPUT LISTENERS
+// ════════════════════════════════════════════════════════════════════════
+
+function bindIdentityInputs() {
+  const fields = ['charName','charAlias','charRace','charAge','charLocation',
+                  'charRole','charAppearance','charPersonality','charHistory'];
+  const keys   = ['name','alias','race','age','location','role','appearance','personality','history'];
+  fields.forEach((id, i) => {
+    document.getElementById(id).addEventListener('input', e => {
+      C[keys[i]] = e.target.value;
+      updateSidebar();
+      autosave();
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// WEAPON FILTER TABS (Step 5)
+// ════════════════════════════════════════════════════════════════════════
+
+document.querySelectorAll('.filter-tag[data-wcat]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    weaponCatFilter = btn.dataset.wcat;
+    document.querySelectorAll('.filter-tag[data-wcat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderWeaponGrid();
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════════════════
+
+const stepRenders = {
+  1: renderStep1,
+  2: renderStep2,
+  3: renderStep3,
+  4: renderStep4,
+  5: renderStep5,
+};
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (currentStep < TOTAL_STEPS) goToStep(currentStep + 1);
+});
+
+document.getElementById('btnBack').addEventListener('click', () => {
+  if (currentStep > 1) goToStep(currentStep - 1);
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// AUTOSAVE / RESTORE
+// ════════════════════════════════════════════════════════════════════════
+
+const AUTOSAVE_KEY = 'tsr_builder_wip';
+
+function autosave() {
+  try {
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(C));
+  } catch(e) { /* storage full – silently ignore */ }
+}
+
+function restoreAutosave() {
+  try {
+    const saved = localStorage.getItem(AUTOSAVE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Merge saved state into C, preserving structure
+      Object.assign(C, parsed);
+      return true;
+    }
+  } catch(e) { /* corrupt save – ignore */ }
+  return false;
+}
+
+function clearAutosave() {
+  localStorage.removeItem(AUTOSAVE_KEY);
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════════════
+
+async function init() {
+  const [skills, techniques, spells, items, boons] = await Promise.all([
+    fetch('data/skills.json').then(r => r.json()),
+    fetch('data/techniques.json').then(r => r.json()),
+    fetch('data/spells.json').then(r => r.json()),
+    fetch('data/items.json').then(r => r.json()),
+    fetch('data/boons.json').then(r => r.json()),
+  ]);
+
+  DATA.skills     = skills;
+  DATA.techniques = techniques;
+  DATA.spells     = spells;
+  DATA.items      = items;
+  DATA.boons      = boons;
+
+  // Restore in-progress character if one exists
+  const hadSave = restoreAutosave();
+
+  bindIdentityInputs();
+  renderStepNav();
+  renderStep1();
+  updateSidebar();
+  document.getElementById('btnBack').style.visibility = 'hidden';
+
+  // Show restore toast if we had a save
+  if (hadSave && C.name) {
+    showToast(`Restored "${C.name}" from autosave`);
+  }
+
+  // Autosave on every state mutation — hook into the existing goToStep
+  // and the input bindings by adding an autosave call after each render
+}
+
+// Autosave is called directly inside each mutation function (see autosave() calls above)
+// This comment replaces the unsafe function-redeclaration wrapper pattern.
+
+// Toast notification
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--gold-dim);color:var(--gold2);
+    font-family:var(--font-head);font-size:0.72rem;letter-spacing:0.08em;
+    padding:0.6rem 1.25rem;border-radius:4px;z-index:999;
+    animation:fadeIn 0.2s ease;pointer-events:none;white-space:nowrap`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// New Character button — clears autosave and resets state
+document.getElementById('btnNext').insertAdjacentHTML('afterend',
+  `<button class="btn btn-ghost" id="btnNew" style="font-size:0.68rem;margin-left:0.5rem"
+     onclick="newCharacter()">+ New</button>`
+);
+
+function newCharacter() {
+  if (!confirm('Start a new character? Your current progress will be cleared.')) return;
+  clearAutosave();
+  Object.assign(C, DEFAULT_STATE());
+  goToStep(1);
+  showToast('New character started');
+}
+
+// Also autosave identity inputs
+document.querySelectorAll('#step1 input, #step1 select, #step1 textarea').forEach(el => {
+  el.addEventListener('change', autosave);
+});
+
+init();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,586 @@
+[
+  {
+    "id": "cqc",
+    "name": "Close Quarters Combat",
+    "category": "Physical",
+    "description": "Allows the user to handle melee armaments using Strength and Dexterity.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice CQC techniques."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Proficiency with all CQC weapons. Can perform Attacks of Opportunity. If AoO deals HP damage, Reaction is refunded."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "brute",
+            "name": "Brute",
+            "description": "May use Strength to determine Accuracy with Melee weapons instead of Dexterity."
+          },
+          {
+            "id": "crush-armor",
+            "name": "Crush Armor",
+            "description": "First melee attack of your attack phase has additional AP equal to half your Strength. Critical hits apply Rend."
+          },
+          {
+            "id": "lethality",
+            "name": "Lethality",
+            "description": "Melee attacks apply a Bleeding effect. Any time you deal HP damage with a Melee Weapon, deal 2 stacks of Bleed, Aggravate on a Crit."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "marksmanship",
+    "name": "Marksmanship",
+    "category": "Physical",
+    "description": "Allows the user to handle ranged armaments using Strength and Dexterity.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Marksmanship techniques."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Proficiency with all Marksmanship weapons."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "eagle-eye",
+            "name": "Eagle Eye",
+            "description": "May use Dexterity to determine damage with Ranged Weapons instead of Strength. Critical hits with Ranged Weapons add an extra Dex die to damage instead of a weapon die."
+          },
+          {
+            "id": "overwatch",
+            "name": "Overwatch",
+            "description": "Can perform Attacks of Opportunity with Ranged Weapons at half effective range. Attack enhancers or feats used on this interaction are Doubled Cost."
+          },
+          {
+            "id": "barbed-shots",
+            "name": "Barbed Shots",
+            "description": "Ranged attacks apply a Bleeding effect. HP damage applies 2 stacks of Bleed, Aggravate on critical hits."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "endurance",
+    "name": "Endurance",
+    "category": "Physical",
+    "description": "Hone your skills to trade blows in melee combat and wear armor more effectively.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Endurance techniques."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Endurance techniques."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "endure-pain",
+            "name": "Endure Pain",
+            "description": "Spend Stamina to gain damage cancellation: every 2 stamina spent during a defensive phase cancels 1 point of damage. Cap of 10 points per defensive phase."
+          },
+          {
+            "id": "landshark",
+            "name": "Landshark",
+            "description": "Can use Techniques or receive Light Armor bonuses even while wearing Heavy Armor."
+          },
+          {
+            "id": "punishing-draw",
+            "name": "Punishing Draw",
+            "description": "The first attack of your attack phase, when initiating on the player phase, always has +2 Primary Damage and Accuracy."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "martial-arts",
+    "name": "Martial Arts",
+    "category": "Physical",
+    "description": "Governs the dominion of martial combat, granting characters useful maneuvers and abilities.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Martial Arts techniques."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Martial Arts techniques."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "style-master",
+            "name": "Style Master",
+            "description": "When declaring an attack phase, may use 3 Attack Enhancers instead of 2. The most resource-intensive enhancer is at 2× resource cost. 2-round cooldown."
+          },
+          {
+            "id": "enduring-warrior",
+            "name": "Enduring Warrior",
+            "description": "+10 points to maximum damage shield cap. At the start of upkeep phase, automatically regain 5 damage shields."
+          },
+          {
+            "id": "disciplined-fighter",
+            "name": "Disciplined Fighter",
+            "description": "Halves the cost of 1 attack enhancer each time you declare an attack phase."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "tactics",
+    "name": "Tactics",
+    "category": "Physical",
+    "description": "The art of commanding others in the field of battle, as well as analyzing one's positioning and foes.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Tactics techniques."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Tactics techniques."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "tactical-genius",
+            "name": "Tactical Genius",
+            "description": "Always cast 1 Tactics buff as a Free Action during your turn, but at +2 stamina cost."
+          },
+          {
+            "id": "perfect-positioning",
+            "name": "Perfect Positioning",
+            "description": "At the start of your upkeep phase, gain 1 stack of Stability at no cost."
+          },
+          {
+            "id": "outnumbered-positioning",
+            "name": "Outnumbered Positioning",
+            "description": "When attacked by an enemy, if another enemy is within 5ft of you, may direct the first attack toward that other enemy (unwilling Guard). Once per defensive phase, costs 4 stamina."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "savagery",
+    "name": "Savagery",
+    "category": "Physical",
+    "description": "The art of losing oneself in combat, allowing primal instincts to take over as your body gives in to an ancient fury.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Savagery techniques."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Savagery techniques."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "primal-mass",
+            "name": "Primal Mass",
+            "description": "May use Vigor instead of Strength to determine Damage of melee attacks."
+          },
+          {
+            "id": "warriors-ichor",
+            "name": "Warrior's Ichor",
+            "description": "Whenever you initiate an attack phase against an opponent and deal damage, transfer the last negative condition applied to you onto them."
+          },
+          {
+            "id": "savage-fighting",
+            "name": "Savage Fighting",
+            "description": "Parry bonuses gained from Unarmored Fighting also add to Primary Damage."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "spellcrafting",
+    "name": "Spellcrafting",
+    "category": "Magic",
+    "description": "Manipulate arcane energies with magnificence, transforming spells into refined works of art.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Spellcrafting spells."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Spellcrafting spells."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "blessing-of-mana",
+            "name": "Blessing of Mana",
+            "description": "Every time you cast a spell, 50% chance (11+ on d20) to become empowered. Spend empowered status to cast the next spell for free. 1-round cooldown after use."
+          },
+          {
+            "id": "find-familiar",
+            "name": "Find Familiar",
+            "description": "Bond with a chosen summon (not a Swarm Summon). That summon gains a free action to command it, extended range of 1 mile. Choose which summon at each Long Rest."
+          },
+          {
+            "id": "wizard",
+            "name": "Wizard",
+            "description": "Learn and slot spells from other schools you have not invested in. Uses Spellcrafting skill for scaling. +2 slot cost penalty. Cannot learn Training spells this way."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "anima",
+    "name": "Anima Magic",
+    "category": "Magic",
+    "description": "Governs the use of Elemental Anima Magic: Fire, Water, Earth, Air, and Lightning.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Anima spells."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Anima spells."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "energy",
+            "name": "Energy",
+            "description": "+5 Mana. Grants the Redirect spell."
+          },
+          {
+            "id": "domination",
+            "name": "Domination",
+            "description": "Active Anima spells consume 1 less mana per round. Gain Touch Magic casting for Anima spells."
+          },
+          {
+            "id": "magnitude",
+            "name": "Magnitude",
+            "description": "Attune your soul to one element (Infernal, Aqua, Terra, Vacuum, or Thunderous Soul), gaining a powerful passive tied to that element. Cannot cast other element types afterward."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "figment",
+    "name": "Figment Magic",
+    "category": "Magic",
+    "description": "Governs the use of Figment magic — illusions, mind control, and shadow manipulation.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Figment spells."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Figment spells."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "shadow-thief",
+            "name": "Shadow Thief",
+            "description": "+5 Mana. Grants the Shadow God's Fingers spell."
+          },
+          {
+            "id": "diplomat",
+            "name": "Diplomat",
+            "description": "Cast Figment spells stealthily — opponent cannot see it and cannot perform a defensive action. Requires 3 Actions to cast this way."
+          },
+          {
+            "id": "conqueror",
+            "name": "Conqueror",
+            "description": "All Figment debuffs become 10ft radius targeted AoEs. +1 magnitude to all Figment spells, +1 to Stack applications."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dark",
+    "name": "Dark Magic",
+    "category": "Magic",
+    "description": "Governs the use of Dark magic — necrotic spells, summons, hexes, and blood pacts.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Increase rolls to apply CC and the TN to Break Free from CC you applied by +1."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Increase rolls to apply CC and TN to Break Free by +1. Successfully applying CC also applies 2 stacks of Poison."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "sorcerer",
+            "name": "Sorcerer",
+            "description": "+5 Mana. Grants the Empathy spell."
+          },
+          {
+            "id": "hexer",
+            "name": "Hexer",
+            "description": "Active Elder spells consume 1 less mana per round. Gain Touch Magic casting for Elder spells."
+          },
+          {
+            "id": "necromancer",
+            "name": "Necromancer",
+            "description": "All summons gain 5 damage shields when summoned. When summons attack, they deal an extra 1d6 Dark damage as Secondary damage."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "holy",
+    "name": "Holy Magic",
+    "category": "Magic",
+    "description": "Governs the use of Holy magic — healing, divine protection, and light.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Access to Novice Holy spells."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Access to Adept Holy spells."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "holy-might",
+            "name": "Holy Might",
+            "description": "+5 Mana. Grants the Mitotic Regeneration spell."
+          },
+          {
+            "id": "angelic-radiance",
+            "name": "Angelic Radiance",
+            "description": "Gain Touch Magic for Holy spells. Can create CQC and Marksmanship weapons using Manifest Relic and Manifest Angelic Relic spells."
+          },
+          {
+            "id": "divine-mind",
+            "name": "Divine Mind",
+            "description": "Spend a 3rd action on a Holy spellcast to empower it: increases magnitude and enables it to affect up to four targets."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "void",
+    "name": "Void Magic",
+    "category": "Magic",
+    "description": "Governs the use of Void magic — telekinesis, teleportation, gravity, and time.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "+1 Accuracy."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "+1 Accuracy. Unlock Night's Sky: spend 4 mana for +2 Primary Damage and Accuracy on attack phase."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "arcane-spirit",
+            "name": "Arcane Spirit",
+            "description": "+5 Mana. Grants the Drifter's Sheathe spell."
+          },
+          {
+            "id": "arcane-order",
+            "name": "Arcane Order",
+            "description": "Active Void spells consume 1 less mana per round. Gain Touch Magic for Void spells."
+          },
+          {
+            "id": "arcane-chaos",
+            "name": "Arcane Chaos",
+            "description": "+2 spaces to Teleportation, Forced Movement, Range Enhancers, and effective range with Void spells."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "thaumaturgy",
+    "name": "Thaumaturgy",
+    "category": "Magic",
+    "description": "Governs the use of Thaumaturgy — arcane constructs, glyphs, aspects, and conjured weapons.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "+1 Secondary Damage."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "+1 Secondary Damage. Can use Adept Runic Training to enchant summoned ethereal weapons with Weapon Rune glyphs."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "thaumic-battery",
+            "name": "Thaumic Battery",
+            "description": "+5 Mana. Grants the Replicate Magic Item spell."
+          },
+          {
+            "id": "thaumic-might",
+            "name": "Thaumic Might",
+            "description": "Successful hits with Thaumic weapons generate Damage Shields equal to the weapon's damage dice. Can create CQC and Marksmanship weapons via Manifest Weapons and Manifest Ethereal Weapons."
+          },
+          {
+            "id": "thaumic-power",
+            "name": "Thaumic Power",
+            "description": "Have 2 self buffs active with only 1 Concentration slot (one must be Adept if the other is Master). Both can be cast in the same Pre-Battle action. +2 penalty to attribute cost of every ability while active."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "nature",
+    "name": "Nature Magic",
+    "category": "Magic",
+    "description": "Governs the use of Nature magic — animal summoning, wildshaping, healing spores, and forest manipulation.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "+5 Mana."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "+5 Mana. When commanding a Summoned Animal, can spend more actions to grant it more actions."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Choose one mastery perk.",
+        "perks": [
+          {
+            "id": "druidcraft",
+            "name": "Druidcraft",
+            "description": "+5 Mana. Grants the Polymorph spell."
+          },
+          {
+            "id": "natures-wrath",
+            "name": "Nature's Wrath",
+            "description": "Active Nature spells consume 1 less mana per round. Gain Touch Magic for Nature spells."
+          },
+          {
+            "id": "soulbeast",
+            "name": "Soulbeast",
+            "description": "Merge with a summoned nature animal. Gain extra stats as a self buff, takes up concentration slot. Grants unique abilities based on the merged animal. All merged attacks count as Flanking."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "artificing",
+    "name": "Artificing",
+    "category": "Crafting",
+    "description": "The art of crafting magical items and artifacts.",
+    "ranks": {
+      "novice": {
+        "label": "Novice",
+        "points": 1,
+        "passive": "Coming soon."
+      },
+      "adept": {
+        "label": "Adept",
+        "points": 2,
+        "passive": "Coming soon."
+      },
+      "master": {
+        "label": "Master",
+        "points": 3,
+        "passive": "Coming soon.",
+        "perks": []
+      }
+    }
+  }
+]

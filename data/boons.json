@@ -1,0 +1,91 @@
+[
+  {
+    "id": "history-of-discipline",
+    "name": "History of Discipline",
+    "description": "You have devoted your life to the tireless pursuit of mastery, and that's never been enough.",
+    "effects": [
+      "+2 Skill Points",
+      "+10 Attribute Points",
+      "At 4th level: +1 additional Skill Point"
+    ],
+    "restrictions": []
+  },
+  {
+    "id": "history-of-knowledge",
+    "name": "History of Knowledge",
+    "description": "You have devoted your life to study and the pursuit of the understanding of all this world's mysteries.",
+    "effects": [
+      "-2 Resource Cost on all abilities",
+      "When successfully damaging an enemy with an Attack, inflict Fumble"
+    ],
+    "restrictions": []
+  },
+  {
+    "id": "blessing-of-power",
+    "name": "Blessing of Power",
+    "description": "You have obtained power beyond the comprehension of other mortals around you due to the favor of a higher power.",
+    "effects": [
+      "+1 Primary Damage",
+      "+1 Spell Power",
+      "+1 Accuracy",
+      "+1 Parry",
+      "At 4th level: above buffs increase to +2, plus +2 Armor and +2 Ward"
+    ],
+    "restrictions": []
+  },
+  {
+    "id": "vow-of-ash",
+    "name": "Vow of Ash",
+    "description": "You have taken the Vow of Ash, which has bestowed you with physical strength beyond that of other mortals, but at the cost of your entire magical potential.",
+    "effects": [
+      "When leveling up Martial Arts, Tactics, Endurance, CQC, Savagery, or Marksmanship: gain an extra mastery perk upon completion"
+    ],
+    "restrictions": [
+      "Cannot put Skill Points into Spellcrafting or any Magic Skills",
+      "Cannot increase Mana attribute through any means"
+    ]
+  },
+  {
+    "id": "rite-of-embers",
+    "name": "Rite of Embers",
+    "description": "You have undergone the Rite of Embers, which has blessed you with magical power beyond that of other mortals, but at the cost of your entire physical potential.",
+    "effects": [
+      "When leveling up Magic Skills or Spellcrafting: gain an additional mastery perk upon completion"
+    ],
+    "restrictions": [
+      "Cannot put Skill Points into Endurance, Martial Arts, Tactics, CQC, Savagery, or Marksmanship",
+      "Cannot increase Stamina attribute through any means"
+    ]
+  },
+  {
+    "id": "gigantic",
+    "name": "Gigantic",
+    "description": "Your body is naturally larger than those around you, giving you a formidable advantage due to a primal physical strength.",
+    "effects": [
+      "Occupies a 2×2 space on the battlefield",
+      "Melee reach +1 space",
+      "Strength and Vigor start at d6 instead of d4",
+      "Strength and Vigor maximum raised to d12+6"
+    ],
+    "restrictions": []
+  },
+  {
+    "id": "multi-limbed",
+    "name": "Multi-Limbed",
+    "description": "Either due to natural birth, prosthetics, or magical means, you have multiple arms at your disposal, able to make use of all of them at the same time.",
+    "effects": [
+      "4 arms instead of 2",
+      "Can draw, stow, or swap up to 4 weapons per draw action"
+    ],
+    "restrictions": []
+  },
+  {
+    "id": "winged",
+    "name": "Winged",
+    "description": "Your character is able to take flight due to natural wings that allow them to soar.",
+    "effects": [
+      "Gain a flight speed of 50ft"
+    ],
+    "restrictions": []
+  }
+]

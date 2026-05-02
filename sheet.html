@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Sheet — TSR</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+
+    /* ── SHEET SHELL ── */
+    .sheet-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 56px);
+    }
+
+    /* ── CHARACTER LIST SIDEBAR ── */
+    .char-sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--bg2);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 56px;
+      height: calc(100vh - 56px);
+      overflow: hidden;
+    }
+
+    .char-sidebar-header {
+      padding: 1.25rem 1.25rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .char-sidebar-title {
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 0.85rem;
+    }
+
+    .char-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem 0;
+    }
+
+    .char-list-item {
+      padding: 0.75rem 1.25rem;
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .char-list-item:hover { background: rgba(255,255,255,0.03); }
+
+    .char-list-item.active {
+      background: rgba(201,168,76,0.07);
+      border-left-color: var(--gold);
+    }
+
+    .char-list-name {
+      font-family: var(--font-head);
+      font-size: 0.82rem;
+      color: var(--gold2);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.15rem;
+    }
+
+    .char-list-meta {
+      font-size: 0.75rem;
+      color: var(--text3);
+    }
+
+    .char-list-empty {
+      padding: 2rem 1.25rem;
+      color: var(--text3);
+      font-style: italic;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .char-sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* ── GITHUB CONNECT ── */
+    .connect-panel {
+      padding: 3rem 2.5rem;
+      max-width: 560px;
+    }
+
+    .connect-panel h2 {
+      font-family: var(--font-head);
+      font-size: 1.3rem;
+      color: var(--gold2);
+      letter-spacing: 0.06em;
+      margin-bottom: 0.5rem;
+    }
+
+    .connect-panel p {
+      color: var(--text2);
+      font-style: italic;
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .connect-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .connect-form .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* ── MAIN SHEET ── */
+    .sheet-main {
+      overflow-y: auto;
+      max-height: calc(100vh - 56px);
+      padding: 0;
+    }
+
+    /* ── SHEET HEADER ── */
+    .sheet-header {
+      background: linear-gradient(180deg, var(--bg3) 0%, var(--bg2) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 2.5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sheet-header::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold), var(--gold2), var(--gold), var(--gold-dim));
+    }
+
+    .sheet-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .char-name-block {}
+
+    .char-display-name {
+      font-family: var(--font-head);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--gold2);
+      letter-spacing: 0.06em;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .char-display-alias {
+      font-style: italic;
+      color: var(--text3);
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .char-display-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .char-tag {
+      font-family: var(--font-head);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      border-radius: 3px;
+      border: 1px solid var(--border2);
+      color: var(--text2);
+    }
+
+    .char-tag.role  { border-color: var(--gold-dim); color: var(--gold2); }
+    .char-tag.boon  { border-color: var(--purple);   color: var(--purple2); }
+    .char-tag.level { border-color: var(--teal);     color: var(--teal2); }
+
+    /* ── ATTRIBUTE TRIO ── */
+    .attr-trio {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .attr-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 0.9rem 1.1rem;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .attr-block-val {
+      font-family: var(--font-head);
+      font-size: 1.75rem;
+      color: var(--gold2);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .attr-block-label {
+      font-family: var(--font-head);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+
+    /* ── SHEET TABS ── */
+    .sheet-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+      padding: 0 2.5rem;
+    }
+
+    .sheet-tab {
+      padding: 0.85rem 1.4rem;
+      font-family: var(--font-head);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text2);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .sheet-tab:hover { color: var(--gold2); }
+    .sheet-tab.active { color: var(--gold2); border-bottom-color: var(--gold); }
+
+    /* ── TAB CONTENT ── */
+    .sheet-tab-content { display: none; padding: 2rem 2.5rem 4rem; }
+    .sheet-tab-content.active { display: block; }
+
+    /* ── SECTION HEADING ── */
+    .sheet-section {
+      margin-bottom: 2rem;
+    }
+
+    .sheet-section-title {
+      font-family: var(--font-head);
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    /* ── SOCIAL FIELDS ── */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .social-field {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.7rem 0.9rem;
+    }
+
+    .social-field-label {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 0.3rem;
+    }
+
+    .social-field-val {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .social-field-val.long {
+      font-size: 0.88rem;
+      color: var(--text2);
+      white-space: pre-wrap;
+    }
+
+    .social-field.full { grid-column: 1 / -1; }
+
+    /* ── BOON DISPLAY ── */
+    .boon-display {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1.1rem 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boon-display::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--purple2), var(--purple));
+    }
+
+    .boon-display-name {
+      font-family: var(--font-head);
+      font-size: 1rem;
+      color: var(--purple2);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.3rem;
+    }
+
+    .boon-display-desc {
+      font-style: italic;
+      color: var(--text2);
+      font-size: 0.88rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .boon-display-effect {
+      font-size: 0.88rem;
+      color: var(--text);
+      padding-left: 1rem;
+      position: relative;
+      margin-bottom: 0.2rem;
+    }
+
+    .boon-display-effect::before {
+      content: '◆';
+      position: absolute;
+      left: 0;
+      color: var(--purple);
+      font-size: 0.55rem;
+      top: 0.45em;
+    }
+
+    .boon-restriction {
+      color: var(--red2);
+      font-size: 0.82rem;
+      padding-left: 1rem;
+      position: relative;
+      margin-top: 0.15rem;
+    }
+
+    .boon-restriction::before {
+      content: '✕';
+      position: absolute;
+      left: 0;
+      color: var(--red);
+    }
+
+    /* ── COMBAT: STATS ROW ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-display {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 0.85rem 0.75rem;
+      text-align: center;
+    }
+
+    .stat-display-name {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-display-die {
+      font-family: var(--font-head);
+      font-size: 1.4rem;
+      color: var(--gold2);
+    }
+
+    /* ── QUICK REFERENCE PANEL ── */
+    .quick-ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .quick-ref-block {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 0.85rem 1rem;
+      text-align: center;
+    }
+
+    .quick-ref-val {
+      font-family: var(--font-head);
+      font-size: 1.6rem;
+      color: var(--gold2);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .quick-ref-label {
+      font-family: var(--font-head);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text3);
+    }
+
+    .quick-ref-sub {
+      font-size: 0.75rem;
+      color: var(--text3);
+      margin-top: 0.2rem;
+      font-style: italic;
+    }
+
+    /* ── SKILLS TABLE ── */
+    .skills-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .skills-table th {
+      font-family: var(--font-head);
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-align: left;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .skills-table td {
+      padding: 0.55rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .skills-table tr:last-child td { border-bottom: none; }
+    .skills-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .skills-table .skill-name-cell { color: var(--text); font-size: 0.9rem; }
+    .skills-table .perk-cell {
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .pip-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pip {
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: transparent;
+    }
+
+    .pip.filled-novice { background: #3a6a3a; border-color: #4a8a4a; }
+    .pip.filled-adept  { background: #6a4a1a; border-color: #8a6a2a; }
+    .pip.filled-master { background: #6a2a2a; border-color: #8a4a4a; }
+
+    /* ── ABILITIES LIST ── */
+    .abilities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .ability-display {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 0.9rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ability-display::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--ability-accent, var(--gold-dim));
+    }
+
+    .ability-display.readied { border-color: var(--teal); }
+    .ability-display.readied::before { background: var(--teal); }
+
+    .ability-display-name {
+      font-family: var(--font-head);
+      font-size: 0.78rem;
+      color: var(--gold2);
+      margin-bottom: 0.2rem;
+    }
+
+    .ability-display.readied .ability-display-name { color: var(--teal2); }
+
+    .ability-display-meta {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+
+    .ability-display-desc {
+      font-size: 0.8rem;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    .readied-badge {
+      font-family: var(--font-head);
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.45rem;
+      background: rgba(58,140,140,0.15);
+      border: 1px solid var(--teal);
+      border-radius: 3px;
+      color: var(--teal2);
+    }
+
+    /* ── EQUIPMENT TABLE ── */
+    .equip-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    .equip-table th {
+      font-family: var(--font-head);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-align: left;
+      padding: 0.5rem 0.85rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .equip-table td {
+      padding: 0.55rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .equip-table tr:last-child td { border-bottom: none; }
+    .equip-table .item-name-cell { color: var(--gold2); font-weight: 600; }
+
+    /* ── ATTACK REFERENCE ── */
+    .attack-block {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius2);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .attack-block::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent-color, var(--gold-dim));
+    }
+
+    .attack-block-name {
+      font-family: var(--font-head);
+      font-size: 0.9rem;
+      color: var(--gold2);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .attack-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .attack-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.85rem;
+    }
+
+    .attack-stat .label { color: var(--text3); }
+    .attack-stat .val   { color: var(--text); font-weight: 600; }
+
+    .attack-tags {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    /* ── EMPTY STATE ── */
+    .sheet-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 200px);
+      color: var(--text3);
+      font-style: italic;
+      font-size: 1rem;
+      gap: 1rem;
+    }
+
+    .sheet-empty-icon {
+      font-size: 3rem;
+      opacity: 0.3;
+    }
+
+    /* ── ACTION BUTTONS ── */
+    .sheet-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      .char-sidebar, .site-nav, .sheet-actions, .sheet-tabs { display: none !important; }
+      .sheet-shell { display: block; }
+      .sheet-main  { max-height: none; overflow: visible; }
+      .sheet-tab-content { display: block !important; page-break-inside: avoid; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .sheet-shell { grid-template-columns: 1fr; }
+      .char-sidebar { display: none; }
+      .stats-row { grid-template-columns: repeat(3, 1fr); }
+      .sheet-header-top { flex-direction: column; gap: 1rem; }
+      .sheet-tab-content { padding: 1.5rem 1.25rem 3rem; }
+      .sheet-header { padding: 1.5rem 1.25rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="nav-brand">⚔ TSR</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="compendium/skills.html">Skills</a></li>
+    <li><a href="compendium/techniques.html">Techniques</a></li>
+    <li><a href="compendium/spells.html">Spells</a></li>
+    <li><a href="compendium/items.html">Items</a></li>
+    <li><a href="compendium/boons.html">Boons</a></li>
+    <li><a href="builder.html">Builder</a></li>
+    <li><a href="sheet.html" class="active">Characters</a></li>
+  </ul>
+</nav>
+
+<div class="sheet-shell">
+
+  <!-- ── CHARACTER LIST SIDEBAR ── -->
+  <aside class="char-sidebar">
+    <div class="char-sidebar-header">
+      <div class="char-sidebar-title">Characters</div>
+      <input type="text" class="search-input" id="charSearch"
+             placeholder="Filter characters…" style="font-size:0.85rem;padding:0.45rem 0.75rem">
+    </div>
+    <div class="char-list" id="charList">
+      <div class="char-list-empty">Connect to GitHub to load characters.</div>
+    </div>
+    <div class="char-sidebar-footer">
+      <button class="btn btn-ghost" style="width:100%;font-size:0.68rem" id="btnConnect">
+        ⚙ GitHub Settings
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN PANEL ── -->
+  <main class="sheet-main" id="sheetMain">
+    <!-- Connect panel shown first if no creds -->
+    <div id="connectPanel" class="connect-panel">
+      <h2>Connect to GitHub</h2>
+      <p>Enter your repository details to load your saved characters. Your token is stored only in this browser.</p>
+      <div class="connect-form">
+        <div class="form-group">
+          <label>GitHub Owner (username / org)</label>
+          <input type="text" id="ghOwner" placeholder="your-username">
+        </div>
+        <div class="form-group">
+          <label>Repository Name</label>
+          <input type="text" id="ghRepo" placeholder="tsr-characters">
+        </div>
+        <div class="form-group">
+          <label>Personal Access Token</label>
+          <input type="text" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+        </div>
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+        <button class="btn btn-gold" id="btnLoad">Load Characters</button>
+        <button class="btn btn-ghost" id="btnLoadLocal">📂 Load from File</button>
+        <input type="file" id="fileInput" accept=".json" style="display:none">
+      </div>
+      <div id="connectStatus" style="margin-top:0.75rem"></div>
+    </div>
+
+    <!-- Sheet shown once a character is selected -->
+    <div id="sheetView" style="display:none">
+
+      <div class="sheet-header">
+        <div class="sheet-header-top">
+          <div class="char-name-block">
+            <div class="char-display-name" id="dispName">—</div>
+            <div class="char-display-alias" id="dispAlias"></div>
+            <div class="char-display-tags" id="dispTags"></div>
+          </div>
+          <div class="attr-trio" id="attrTrio"></div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn btn-ghost" style="font-size:0.68rem" onclick="window.print()">🖨 Print</button>
+          <button class="btn btn-ghost" style="font-size:0.68rem" id="btnDownloadJSON">⬇ Export JSON</button>
+          <button class="btn btn-ghost" style="font-size:0.68rem" id="btnEditInBuilder">✏ Edit in Builder</button>
+          <a href="builder.html" class="btn btn-gold" style="font-size:0.68rem;text-decoration:none;display:inline-flex;align-items:center">+ New Character</a>
+        </div>
+      </div>
+
+      <div class="sheet-tabs">
+        <button class="sheet-tab active" data-tab="social">Social</button>
+        <button class="sheet-tab" data-tab="combat">Combat</button>
+        <button class="sheet-tab" data-tab="abilities">Techniques &amp; Spells</button>
+        <button class="sheet-tab" data-tab="equipment">Equipment</button>
+        <button class="sheet-tab" data-tab="progression">Progression</button>
+      </div>
+
+      <!-- ── SOCIAL TAB ── -->
+      <div class="sheet-tab-content active" id="tab-social">
+        <div class="sheet-section">
+          <div class="sheet-section-title">Identity</div>
+          <div class="social-grid" id="socialFields"></div>
+        </div>
+        <div class="sheet-section" id="boonSection">
+          <div class="sheet-section-title">Starting Boon</div>
+          <div id="boonDisplay"></div>
+        </div>
+      </div>
+
+      <!-- ── COMBAT TAB ── -->
+      <div class="sheet-tab-content" id="tab-combat">
+        <div class="sheet-section">
+          <div class="sheet-section-title">Stats</div>
+          <div class="stats-row" id="statsRow"></div>
+        </div>
+        <div class="sheet-section">
+          <div class="sheet-section-title">Quick Reference</div>
+          <div class="quick-ref-grid" id="quickRefGrid"></div>
+        </div>
+        <div class="sheet-section">
+          <div class="sheet-section-title">Attack Reference</div>
+          <div id="attackRef"></div>
+        </div>
+        <div class="sheet-section">
+          <div class="sheet-section-title">Skills &amp; Masteries</div>
+          <table class="skills-table" id="skillsTable">
+            <thead><tr><th>Skill</th><th>Rank</th><th>Category</th><th>Mastery Perk</th></tr></thead>
+            <tbody id="skillsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── ABILITIES TAB ── -->
+      <div class="sheet-tab-content" id="tab-abilities">
+        <div class="sheet-section" id="techSection">
+          <div class="sheet-section-title">Techniques</div>
+          <div class="abilities-grid" id="techGrid"></div>
+        </div>
+        <div class="sheet-section" id="spellSection">
+          <div class="sheet-section-title">Spells</div>
+          <div class="abilities-grid" id="spellGrid"></div>
+        </div>
+      </div>
+
+      <!-- ── EQUIPMENT TAB ── -->
+      <div class="sheet-tab-content" id="tab-equipment">
+        <div class="sheet-section">
+          <div class="sheet-section-title">Weapons</div>
+          <table class="equip-table" id="weaponTable">
+            <thead><tr><th>Weapon</th><th>Damage</th><th>Properties</th><th>Type</th><th>Wt</th></tr></thead>
+            <tbody id="weaponBody"></tbody>
+          </table>
+        </div>
+        <div class="sheet-section" id="armorSection">
+          <div class="sheet-section-title">Protection</div>
+          <table class="equip-table" id="armorTable">
+            <thead><tr><th>Item</th><th>Bonus</th><th>Type</th><th>Wt</th></tr></thead>
+            <tbody id="armorBody"></tbody>
+          </table>
+        </div>
+        <div class="sheet-section">
+          <div class="sheet-section-title">Economy</div>
+          <div class="quick-ref-grid" id="econGrid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div>
+        </div>
+      </div>
+
+      <!-- ── PROGRESSION TAB ── -->
+      <div class="sheet-tab-content" id="tab-progression">
+        <div class="sheet-section">
+          <div class="sheet-section-title">Experience &amp; Level</div>
+          <div id="levelProgress"></div>
+        </div>
+        <div class="sheet-section">
+          <div class="sheet-section-title">Level Up Milestones</div>
+          <div id="levelTable"></div>
+        </div>
+        <div class="sheet-section">
+          <div class="sheet-section-title">Tiered Play</div>
+          <div id="tierTable"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════
+// CONSTANTS
+// ════════════════════════════════════════════════════════════════════════
+
+const DIE_CHAIN = ['d4','d6','d8','d10','d12','d12+1','d12+2','d12+3','d12+4','d12+5'];
+const DIE_NUM   = { d4:4, d6:6, d8:8, d10:10, d12:12, 'd12+1':13, 'd12+2':14, 'd12+3':15, 'd12+4':16, 'd12+5':17 };
+
+const RANK_LABELS = { 0:'—', 1:'Novice', 2:'Adept', 3:'Master' };
+
+const SKILL_ACCENT = {
+  cqc:          'var(--teal)',
+  marksmanship: 'var(--teal2)',
+  endurance:    'var(--gold)',
+  'martial-arts': 'var(--red2)',
+  martial_arts: 'var(--red2)',
+  tactics:      'var(--purple2)',
+  savagery:     'var(--red)',
+  spellcrafting:'var(--purple2)',
+  anima:        '#c47830',
+  void:         'var(--purple)',
+  holy:         '#c8b44a',
+  dark:         '#6a3a8c',
+  nature:       '#4a8c4a',
+  thaumaturgy:  'var(--teal)',
+  figment:      '#8c3a6a',
+};
+
+// ════════════════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════════════════
+
+let DATA = {};
+let characters = {};   // filename → character object
+let activeChar = null; // currently displayed character
+
+async function loadData() {
+  const [skills, techniques, spells, items, boons] = await Promise.all([
+    fetch('data/skills.json').then(r => r.json()),
+    fetch('data/techniques.json').then(r => r.json()),
+    fetch('data/spells.json').then(r => r.json()),
+    fetch('data/items.json').then(r => r.json()),
+    fetch('data/boons.json').then(r => r.json()),
+  ]);
+  DATA = { skills, techniques, spells, items, boons };
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// COMPUTED
+// ════════════════════════════════════════════════════════════════════════
+
+function dieStr(C, statKey) {
+  const idx = C.stats?.[statKey] ?? 0;
+  return DIE_CHAIN[idx] || 'd4';
+}
+
+function dieNum(C, statKey) {
+  return DIE_NUM[dieStr(C, statKey)] || 4;
+}
+
+function derived(C) {
+  const dex  = dieNum(C, 'dex');
+  const vig  = dieNum(C, 'vig');
+  const wil  = dieNum(C, 'wil');
+  const mind = dieNum(C, 'mind');
+
+  // Base parry from Dex
+  let parry = 2 + Math.floor(dex / 2);
+  // Base armor from Vig
+  let armor = Math.max(0, Math.floor(vig / 2) - 2);
+  // Ward from Wil
+  let ward  = Math.max(0, Math.floor(wil / 2) - 2);
+
+  // Add armor/shield bonuses
+  if (C.armor && DATA.items?.armor) {
+    const a = DATA.items.armor.find(x => x.id === C.armor);
+    if (a?.bonus && a.bonus !== '-') {
+      const am = a.bonus.match(/Armor\+(\d+)/);
+      const pm = a.bonus.match(/Parry\+(\d+)/);
+      if (am) armor += parseInt(am[1]);
+      if (pm) parry += parseInt(pm[1]);
+    }
+  }
+  if (C.shield && DATA.items?.shields) {
+    const s = DATA.items.shields.find(x => x.id === C.shield);
+    if (s?.bonus) {
+      const pm = s.bonus.match(/Parry\+(\d+)/);
+      if (pm) parry += parseInt(pm[1]);
+    }
+  }
+
+  // Spell range: base 2 + Mind num + Wil num
+  const spellRange = 2 + mind + wil;
+
+  return {
+    parry, armor, ward, spellRange,
+    techSlots:  C.stamina || 10,
+    spellSlots: C.mana    || 0,
+    carry:      C.stamina || 10,
+  };
+}
+
+function techSlotsUsed(C) {
+  return (C.readiedTechs || []).reduce((acc, id) => {
+    const t = C.learnedTechs?.[id];
+    return acc + (t?.slot_cost || 0);
+  }, 0);
+}
+
+function spellSlotsUsed(C) {
+  return (C.readiedSpells || []).reduce((acc, id) => {
+    const s = C.learnedSpells?.[id];
+    return acc + (s?.slot_cost || 0);
+  }, 0);
+}
+
+function silverRemaining(C) {
+  const ABILITY_COST = { novice:50, adept:100, master:150 };
+  let spent = 0;
+  Object.values(C.learnedTechs  || {}).forEach(t => { spent += ABILITY_COST[t.rank] || 50; });
+  Object.values(C.learnedSpells || {}).forEach(s => { spent += ABILITY_COST[s.rank] || 50; });
+  spent += C.equipSilverSpent || 0;
+  return 500 - spent;
+}
+
+function equipWeight(C) {
+  let w = 0;
+  const allW = [
+    ...(DATA.items?.weapons?.simple_melee    || []),
+    ...(DATA.items?.weapons?.cqc_melee       || []),
+    ...(DATA.items?.weapons?.simple_ranged   || []),
+    ...(DATA.items?.weapons?.marksman_ranged || []),
+  ];
+  (C.weapons || []).forEach(id => {
+    const found = allW.find(x => x.id === id);
+    if (found) w += found.weight || 0;
+  });
+  if (C.armor) {
+    const found = DATA.items?.armor?.find(a => a.id === C.armor);
+    if (found) w += found.weight || 0;
+  }
+  if (C.shield) {
+    const found = DATA.items?.shields?.find(s => s.id === C.shield);
+    if (found) w += found.weight || 0;
+  }
+  return w;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// GITHUB
+// ════════════════════════════════════════════════════════════════════════
+
+function ghCreds() {
+  return {
+    owner: localStorage.getItem('tsr_gh_owner') || '',
+    repo:  localStorage.getItem('tsr_gh_repo')  || '',
+    token: localStorage.getItem('tsr_gh_token') || '',
+  };
+}
+
+function setConnectStatus(msg, type) {
+  const el = document.getElementById('connectStatus');
+  el.innerHTML = msg ? `<div class="github-status ${type}" style="padding:0.5rem 0.75rem;border-radius:4px;font-size:0.85rem;margin-top:0.5rem">${msg}</div>` : '';
+}
+
+async function fetchCharacters() {
+  const { owner, repo, token } = ghCreds();
+  if (!owner || !repo || !token) return;
+
+  setConnectStatus('Loading…', 'info');
+
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/contents/characters`,
+      { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.v3+json' } }
+    );
+
+    if (!res.ok) {
+      const err = await res.json();
+      setConnectStatus(`Error: ${err.message}`, 'err');
+      return;
+    }
+
+    const files = await res.json();
+    const jsonFiles = files.filter(f => f.name.endsWith('.json'));
+
+    // Fetch each character file
+    characters = {};
+    await Promise.all(jsonFiles.map(async f => {
+      const r = await fetch(f.download_url, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (r.ok) {
+        const data = await r.json();
+        characters[f.name] = data;
+      }
+    }));
+
+    setConnectStatus(`✓ Loaded ${Object.keys(characters).length} character(s)`, 'ok');
+    renderCharList();
+    // Hide connect panel, show repo selector in sidebar
+    document.getElementById('connectPanel').style.display = 'none';
+
+  } catch(e) {
+    setConnectStatus(`Error: ${e.message}`, 'err');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// CHARACTER LIST
+// ════════════════════════════════════════════════════════════════════════
+
+let charSearchQ = '';
+
+function renderCharList() {
+  const q = charSearchQ.toLowerCase();
+  const list = document.getElementById('charList');
+  const entries = Object.entries(characters).filter(([, c]) =>
+    !q || (c.name || '').toLowerCase().includes(q) || (c.role || '').toLowerCase().includes(q)
+  );
+
+  if (!entries.length) {
+    list.innerHTML = '<div class="char-list-empty">No characters found.</div>';
+    return;
+  }
+
+  list.innerHTML = entries.map(([filename, c]) => `
+    <div class="char-list-item ${activeChar === filename ? 'active' : ''}"
+         onclick="selectCharacter('${filename}')">
+      <div class="char-list-name">${c.name || 'Unnamed'}</div>
+      <div class="char-list-meta">Lv.${c.level || 1} ${c.role || ''} ${c.race ? '· ' + c.race : ''}</div>
+    </div>`).join('');
+}
+
+document.getElementById('charSearch').addEventListener('input', e => {
+  charSearchQ = e.target.value;
+  renderCharList();
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// SHEET RENDER
+// ════════════════════════════════════════════════════════════════════════
+
+function selectCharacter(filename) {
+  activeChar = filename;
+  const C = characters[filename];
+  if (!C) return;
+
+  renderCharList();
+  renderSheet(C);
+  document.getElementById('connectPanel').style.display = 'none';
+  document.getElementById('sheetView').style.display    = 'block';
+}
+
+function renderSheet(C) {
+  renderHeader(C);
+  renderSocialTab(C);
+  renderCombatTab(C);
+  renderAbilitiesTab(C);
+  renderEquipmentTab(C);
+  renderProgressionTab(C);
+}
+
+// ── HEADER ───────────────────────────────────────────────────────────────
+
+function renderHeader(C) {
+  document.getElementById('dispName').textContent  = C.name  || 'Unnamed';
+  document.getElementById('dispAlias').textContent = C.alias ? `"${C.alias}"` : '';
+
+  const boon = DATA.boons?.find(b => b.id === C.boon);
+  document.getElementById('dispTags').innerHTML = [
+    C.race     ? `<span class="char-tag">${C.race}</span>` : '',
+    C.level    ? `<span class="char-tag level">Level ${C.level}</span>` : '',
+    C.role     ? `<span class="char-tag role">${C.role}</span>` : '',
+    boon       ? `<span class="char-tag boon">${boon.name}</span>` : '',
+    C.location ? `<span class="char-tag">${C.location}</span>` : '',
+  ].join('');
+
+  document.getElementById('attrTrio').innerHTML = [
+    { label: 'HP', val: C.hp || 20 },
+    { label: 'Stamina', val: C.stamina || 10 },
+    { label: 'Mana', val: C.mana || 0 },
+  ].map(a => `
+    <div class="attr-block">
+      <div class="attr-block-val">${a.val}</div>
+      <div class="attr-block-label">${a.label}</div>
+    </div>`).join('');
+}
+
+// ── SOCIAL TAB ───────────────────────────────────────────────────────────
+
+function renderSocialTab(C) {
+  const fields = [
+    { label: 'Full Name',    val: C.name,        full: false },
+    { label: 'Alias',        val: C.alias,       full: false },
+    { label: 'Race',         val: C.race,        full: false },
+    { label: 'Age',          val: C.age,         full: false },
+    { label: 'Location',     val: C.location,    full: false },
+    { label: 'Appearance',   val: C.appearance,  full: true,  long: true },
+    { label: 'Personality',  val: C.personality, full: true,  long: true },
+    { label: 'History',      val: C.history,     full: true,  long: true },
+  ].filter(f => f.val);
+
+  document.getElementById('socialFields').innerHTML = fields.map(f => `
+    <div class="social-field ${f.full ? 'full' : ''}">
+      <div class="social-field-label">${f.label}</div>
+      <div class="social-field-val ${f.long ? 'long' : ''}">${f.val}</div>
+    </div>`).join('');
+
+  // Boon
+  const boon = DATA.boons?.find(b => b.id === C.boon);
+  if (boon) {
+    document.getElementById('boonSection').style.display = '';
+    document.getElementById('boonDisplay').innerHTML = `
+      <div class="boon-display">
+        <div class="boon-display-name">${boon.name}</div>
+        <div class="boon-display-desc">${boon.description}</div>
+        ${boon.effects.map(e => `<div class="boon-display-effect">${e}</div>`).join('')}
+        ${boon.restrictions?.length ? `
+          <div style="margin-top:0.6rem;font-family:var(--font-head);font-size:0.6rem;letter-spacing:0.1em;color:var(--red2);margin-bottom:0.3rem">RESTRICTIONS</div>
+          ${boon.restrictions.map(r => `<div class="boon-restriction">${r}</div>`).join('')}
+        ` : ''}
+      </div>`;
+  } else {
+    document.getElementById('boonSection').style.display = 'none';
+  }
+}
+
+// ── COMBAT TAB ───────────────────────────────────────────────────────────
+
+function renderCombatTab(C) {
+  const d = derived(C);
+
+  // Stats
+  document.getElementById('statsRow').innerHTML = [
+    { key: 'str',  label: 'Strength'   },
+    { key: 'dex',  label: 'Dexterity'  },
+    { key: 'vig',  label: 'Vigor'      },
+    { key: 'mind', label: 'Mind'       },
+    { key: 'wil',  label: 'Willpower'  },
+  ].map(s => `
+    <div class="stat-display">
+      <div class="stat-display-name">${s.label}</div>
+      <div class="stat-display-die">${dieStr(C, s.key)}</div>
+    </div>`).join('');
+
+  // Quick Reference
+  const tUsed = techSlotsUsed(C);
+  const sUsed = spellSlotsUsed(C);
+  document.getElementById('quickRefGrid').innerHTML = [
+    { label: 'Parry',          val: d.parry,      sub: '2 + ½ Dex' },
+    { label: 'Armor',          val: d.armor,       sub: '½ Vig − 2 + gear' },
+    { label: 'Ward',           val: d.ward,        sub: '½ Wil − 2' },
+    { label: 'Spell Range',    val: d.spellRange,  sub: '2 + Mind + Wil' },
+    { label: 'Movement',       val: '6 spaces',    sub: 'base speed' },
+    { label: 'Tech Slots',     val: `${tUsed} / ${d.techSlots}`, sub: 'used / total' },
+    { label: 'Spell Slots',    val: `${sUsed} / ${d.spellSlots}`, sub: 'used / total' },
+    { label: 'Carry Capacity', val: d.carry,       sub: '= Stamina' },
+  ].map(r => `
+    <div class="quick-ref-block">
+      <div class="quick-ref-val">${r.val}</div>
+      <div class="quick-ref-label">${r.label}</div>
+      <div class="quick-ref-sub">${r.sub}</div>
+    </div>`).join('');
+
+  // Attack Reference
+  renderAttackRef(C, d);
+
+  // Skills table
+  const skillsWithRank = (DATA.skills || []).filter(s => (C.skillRanks?.[s.id] || 0) > 0);
+
+  document.getElementById('skillsBody').innerHTML = skillsWithRank.length
+    ? skillsWithRank.map(s => {
+        const rank = C.skillRanks[s.id] || 0;
+        const perkId = C.chosenPerks?.[s.id];
+        const perk = rank === 3 ? s.ranks?.master?.perks?.find(p => p.id === perkId) : null;
+        const pips = ['novice','adept','master'].map((r, i) => `
+          <div class="pip ${rank >= i+1 ? 'filled-'+r : ''}"></div>`).join('');
+        return `
+          <tr>
+            <td class="skill-name-cell">${s.name}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.5rem">
+                <div class="pip-row">${pips}</div>
+                <span style="font-size:0.78rem;color:var(--text2)">${RANK_LABELS[rank]}</span>
+              </div>
+            </td>
+            <td><span class="badge badge-category-${s.category.toLowerCase()}">${s.category}</span></td>
+            <td class="perk-cell">${perk ? perk.name : rank === 3 ? '<span style="color:var(--text3)">— not chosen —</span>' : ''}</td>
+          </tr>`;
+      }).join('')
+    : '<tr><td colspan="4" style="color:var(--text3);font-style:italic;padding:1rem 0.85rem">No skills selected.</td></tr>';
+}
+
+function renderAttackRef(C, d) {
+  const str  = dieStr(C, 'str');
+  const dex  = dieStr(C, 'dex');
+  const mind = dieStr(C, 'mind');
+  const allW = [
+    ...(DATA.items?.weapons?.simple_melee    || []),
+    ...(DATA.items?.weapons?.cqc_melee       || []),
+    ...(DATA.items?.weapons?.simple_ranged   || []),
+    ...(DATA.items?.weapons?.marksman_ranged || []),
+  ];
+
+  const blocks = [];
+
+  // One block per equipped weapon
+  (C.weapons || []).forEach(id => {
+    const w = allW.find(x => x.id === id);
+    if (!w) return;
+    const isMelee  = w.category === 'simple_melee' || w.category === 'cqc_melee';
+    const isRanged = w.category === 'simple_ranged' || w.category === 'marksman_ranged';
+    const isCata   = w.properties?.includes('Catalytic');
+    const isTrigger = w.properties?.some(p => p.startsWith('Trigger'));
+    const isBow    = w.properties?.some(p => p.startsWith('Bow'));
+    const isThrow  = w.properties?.some(p => p.startsWith('Throwing'));
+
+    let rangeStr = isMelee ? 'Melee (5ft)' : '';
+    if (isTrigger) {
+      const m = (w.properties || []).join(' ').match(/Trigger\((\d+)\)/);
+      rangeStr = m ? `${m[1]} spaces` : 'Ranged';
+    }
+    if (isBow) {
+      const m = (w.properties || []).join(' ').match(/Bow\((\d+)\)/);
+      rangeStr = m ? `${m[1]} spaces` : 'Ranged';
+    }
+    if (isThrow) {
+      const m = (w.properties || []).join(' ').match(/Throwing\((\d+)\)/);
+      rangeStr = m ? `${m[1]} spaces` : 'Thrown';
+    }
+
+    const dmgParts = w.damage?.replace('Str', str).replace('Mind', mind) || '—';
+    const acc = isCata ? mind : dex;
+    const critDmg = w.damage ? w.damage.replace('Str', str).replace('Mind', mind).replace(/\+d(\d+)/, (_, n) => `+2d${n}`) : '—';
+
+    blocks.push(`
+      <div class="attack-block" style="--accent-color:${isMelee ? 'var(--gold)' : isCata ? 'var(--purple2)' : 'var(--teal)'}">
+        <div class="attack-block-name">${w.name}</div>
+        <div class="attack-stats">
+          <div class="attack-stat"><span class="label">Accuracy</span><span class="val">${acc}</span></div>
+          <div class="attack-stat"><span class="label">Damage</span><span class="val">${dmgParts}</span></div>
+          <div class="attack-stat"><span class="label">Crit Damage</span><span class="val">${critDmg}</span></div>
+          <div class="attack-stat"><span class="label">Range</span><span class="val">${rangeStr}</span></div>
+        </div>
+        ${w.properties?.length ? `
+          <div class="attack-tags">
+            ${w.properties.map(p => `<span class="prop-tag">${p}</span>`).join('')}
+          </div>` : ''}
+      </div>`);
+  });
+
+  // Always add Unarmed
+  blocks.push(`
+    <div class="attack-block" style="--accent-color:var(--border2)">
+      <div class="attack-block-name">Unarmed</div>
+      <div class="attack-stats">
+        <div class="attack-stat"><span class="label">Accuracy</span><span class="val">${dex}</span></div>
+        <div class="attack-stat"><span class="label">Damage</span><span class="val">${str}</span></div>
+        <div class="attack-stat"><span class="label">Range</span><span class="val">Melee (5ft)</span></div>
+      </div>
+    </div>`);
+
+  // Spell attack if mana > 0
+  if ((C.mana || 0) > 0) {
+    blocks.push(`
+      <div class="attack-block" style="--accent-color:var(--purple)">
+        <div class="attack-block-name">Spell Attack</div>
+        <div class="attack-stats">
+          <div class="attack-stat"><span class="label">Accuracy</span><span class="val">${mind}</span></div>
+          <div class="attack-stat"><span class="label">Spell Power</span><span class="val">${mind} + spell dice</span></div>
+          <div class="attack-stat"><span class="label">Range</span><span class="val">${d.spellRange} spaces</span></div>
+          <div class="attack-stat"><span class="label">Homing</span><span class="val">4 Mana</span></div>
+        </div>
+      </div>`);
+  }
+
+  document.getElementById('attackRef').innerHTML = blocks.join('');
+}
+
+// ── ABILITIES TAB ─────────────────────────────────────────────────────────
+
+function renderAbilitiesTab(C) {
+  const ABILITY_COST = { novice:50, adept:100, master:150 };
+
+  // Techniques
+  const allTechs = Object.values(C.learnedTechs || {});
+  const readiedTechs = new Set(C.readiedTechs || []);
+
+  if (allTechs.length) {
+    document.getElementById('techSection').style.display = '';
+    // Sort: readied first, then by skill, then rank
+    allTechs.sort((a, b) => {
+      const ra = readiedTechs.has(a.id) ? 0 : 1;
+      const rb = readiedTechs.has(b.id) ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      if (a.skill !== b.skill) return (a.skill||'').localeCompare(b.skill||'');
+      const order = { novice:0, adept:1, master:2 };
+      return (order[a.rank]||0) - (order[b.rank]||0);
+    });
+
+    document.getElementById('techGrid').innerHTML = allTechs.map(t => {
+      const isReadied = readiedTechs.has(t.id);
+      const accent = SKILL_ACCENT[t.skill] || SKILL_ACCENT[t.skill?.replace('-','_')] || 'var(--gold-dim)';
+      return `
+        <div class="ability-display ${isReadied ? 'readied' : ''}" style="--ability-accent:${accent}">
+          <div class="ability-display-meta">
+            ${isReadied ? '<span class="readied-badge">Readied</span>' : ''}
+            <span class="badge badge-rank-${t.rank}">${t.rank?.charAt(0).toUpperCase() + t.rank?.slice(1)}</span>
+            <span class="badge badge-type">Slot ${t.slot_cost}</span>
+          </div>
+          <div class="ability-display-name">${t.name}</div>
+          <div class="ability-display-desc">${t.description}</div>
+          <div style="margin-top:0.35rem;font-size:0.75rem;color:var(--text3);font-style:italic">${t.cost || ''}</div>
+        </div>`;
+    }).join('');
+  } else {
+    document.getElementById('techSection').style.display = 'none';
+  }
+
+  // Spells
+  const allSpells = Object.values(C.learnedSpells || {});
+  const readiedSpells = new Set(C.readiedSpells || []);
+
+  if (allSpells.length) {
+    document.getElementById('spellSection').style.display = '';
+    allSpells.sort((a, b) => {
+      const ra = readiedSpells.has(a.id) ? 0 : 1;
+      const rb = readiedSpells.has(b.id) ? 0 : 1;
+      if (ra !== rb) return ra - rb;
+      if (a.school !== b.school) return (a.school||'').localeCompare(b.school||'');
+      const order = { novice:0, adept:1, master:2 };
+      return (order[a.rank]||0) - (order[b.rank]||0);
+    });
+
+    document.getElementById('spellGrid').innerHTML = allSpells.map(s => {
+      const isReadied = readiedSpells.has(s.id);
+      const accent = SKILL_ACCENT[s.school] || 'var(--purple-dim, var(--purple))';
+      return `
+        <div class="ability-display ${isReadied ? 'readied' : ''}" style="--ability-accent:${accent}">
+          <div class="ability-display-meta">
+            ${isReadied ? '<span class="readied-badge">Readied</span>' : ''}
+            <span class="badge badge-rank-${s.rank}">${s.rank?.charAt(0).toUpperCase() + s.rank?.slice(1)}</span>
+            <span class="badge badge-type">Slot ${s.slot_cost}</span>
+          </div>
+          <div class="ability-display-name">${s.name}</div>
+          <div class="ability-display-desc">${s.description}</div>
+          <div style="margin-top:0.35rem;font-size:0.75rem;color:var(--text3);font-style:italic">${s.cost || ''}</div>
+        </div>`;
+    }).join('');
+  } else {
+    document.getElementById('spellSection').style.display = 'none';
+  }
+
+  if (!allTechs.length && !allSpells.length) {
+    document.getElementById('techSection').style.display = '';
+    document.getElementById('techGrid').innerHTML = '<div style="color:var(--text3);font-style:italic;font-size:0.9rem">No techniques or spells learned.</div>';
+    document.getElementById('spellSection').style.display = 'none';
+  }
+}
+
+// ── EQUIPMENT TAB ─────────────────────────────────────────────────────────
+
+function renderEquipmentTab(C) {
+  const allW = [
+    ...(DATA.items?.weapons?.simple_melee    || []),
+    ...(DATA.items?.weapons?.cqc_melee       || []),
+    ...(DATA.items?.weapons?.simple_ranged   || []),
+    ...(DATA.items?.weapons?.marksman_ranged || []),
+  ];
+
+  // Weapons
+  const weaponRows = (C.weapons || []).map(id => {
+    const w = allW.find(x => x.id === id);
+    if (!w) return '';
+    return `<tr>
+      <td class="item-name-cell">${w.name}</td>
+      <td>${w.damage}</td>
+      <td>${(w.properties || []).map(p => `<span class="prop-tag">${p}</span>`).join(' ')}</td>
+      <td style="color:var(--text2);font-size:0.8rem">${w.category?.replace(/_/g,' ')}</td>
+      <td>${w.weight}</td>
+    </tr>`;
+  });
+
+  document.getElementById('weaponBody').innerHTML = weaponRows.join('') ||
+    '<tr><td colspan="5" style="color:var(--text3);font-style:italic">No weapons equipped.</td></tr>';
+
+  // Armor + shield
+  const armorRows = [];
+  if (C.armor) {
+    const a = DATA.items?.armor?.find(x => x.id === C.armor);
+    if (a) armorRows.push(`<tr>
+      <td class="item-name-cell">${a.name}</td>
+      <td>${a.bonus || '—'}</td>
+      <td>${a.type}</td>
+      <td>${a.weight}</td>
+    </tr>`);
+  }
+  if (C.shield) {
+    const s = DATA.items?.shields?.find(x => x.id === C.shield);
+    if (s) armorRows.push(`<tr>
+      <td class="item-name-cell">${s.name}</td>
+      <td>${s.bonus}</td>
+      <td>Shield</td>
+      <td>${s.weight}</td>
+    </tr>`);
+  }
+
+  document.getElementById('armorBody').innerHTML = armorRows.join('') ||
+    '<tr><td colspan="4" style="color:var(--text3);font-style:italic">No armor or shield equipped.</td></tr>';
+
+  // Economy
+  const weight  = equipWeight(C);
+  const carry   = C.stamina || 10;
+  const silver  = silverRemaining(C);
+  const overenc = weight > carry;
+
+  document.getElementById('econGrid').innerHTML = [
+    { label: 'Silver',         val: `${silver} ₛ` },
+    { label: 'Weight Carried', val: weight, extra: overenc ? '<div style="color:var(--red2);font-size:0.75rem;margin-top:0.2rem">⚠ Overencumbered</div>' : '' },
+    { label: 'Carry Capacity', val: carry },
+  ].map(r => `
+    <div class="quick-ref-block">
+      <div class="quick-ref-val" style="font-size:1.2rem">${r.val}</div>
+      <div class="quick-ref-label">${r.label}</div>
+      ${r.extra || ''}
+    </div>`).join('');
+}
+
+// ── PROGRESSION TAB ───────────────────────────────────────────────────────
+
+function renderProgressionTab(C) {
+  const level = C.level || 1;
+  const xp    = C.xp    || 0;
+
+  // XP bar
+  const xpPct = Math.min(100, (xp / 10) * 100);
+  document.getElementById('levelProgress').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.75rem;margin-bottom:1.5rem">
+      <div class="quick-ref-block">
+        <div class="quick-ref-val">${level}</div>
+        <div class="quick-ref-label">Current Level</div>
+        <div class="quick-ref-sub">Max: 10</div>
+      </div>
+      <div class="quick-ref-block">
+        <div class="quick-ref-val">${xp} / 10</div>
+        <div class="quick-ref-label">Experience</div>
+        <div class="quick-ref-sub">to next level</div>
+      </div>
+      ${level >= 10 ? `
+      <div class="quick-ref-block">
+        <div class="quick-ref-val" style="color:var(--gold2)">Max Level</div>
+        <div class="quick-ref-label">Awakening</div>
+        <div class="quick-ref-sub">trial eligible</div>
+      </div>` : ''}
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1.5rem">
+      <div style="height:6px;background:var(--gold-dim);width:${xpPct}%;transition:width 0.4s ease;min-width:${xp>0?'4px':'0'}"></div>
+    </div>`;
+
+  // Level milestone table
+  const DIE_CHAIN = ['d4','d6','d8','d10','d12','d12+1','d12+2','d12+3','d12+4','d12+5'];
+  const rows = [];
+  let cumStatPts  = 6;
+  let cumSkillPts = 3;
+  let cumAttr     = 20;
+  let cumHP       = 20;
+
+  // Boon bonuses
+  if (C.boon === 'history-of-discipline') { cumSkillPts += 2; cumAttr += 10; }
+
+  for (let lvl = 1; lvl <= 10; lvl++) {
+    const isCurrent = lvl === level;
+    const isPast    = lvl < level;
+    const extraStat = [4,7,10].includes(lvl) ? 1 : 0;
+    const trialAt   = [3,6,9].includes(lvl);
+    const boonSkill = (C.boon === 'history-of-discipline' && lvl === 4) ? '+1 ✦' : '';
+
+    if (lvl > 1) {
+      cumStatPts  += 1 + extraStat;
+      cumSkillPts += 1;
+      cumAttr     += 5;
+      cumHP       += 5;
+    }
+
+    const tierBadge = lvl <= 3 ? 'Tier 1' : lvl <= 6 ? 'Tier 2' : lvl <= 9 ? 'Tier 3' : 'Tier 4';
+
+    rows.push(`<tr style="${isCurrent ? 'background:rgba(201,168,76,0.08)' : ''}">
+      <td style="font-family:var(--font-head);font-size:0.78rem;color:${isCurrent ? 'var(--gold2)' : isPast ? 'var(--text2)' : 'var(--text3)'};text-align:center">
+        ${isCurrent ? '▶ ' : ''}${lvl}
+      </td>
+      <td>${cumHP}</td>
+      <td>${cumAttr}</td>
+      <td>${cumStatPts}${extraStat ? ' <span style="color:var(--gold);font-size:0.72rem">+1✦</span>' : ''}</td>
+      <td>${cumSkillPts}${boonSkill ? ` <span style="color:var(--purple2);font-size:0.72rem">${boonSkill}</span>` : ''}</td>
+      <td style="font-size:0.78rem;color:var(--text2)">${tierBadge}${trialAt ? ' <span style="color:var(--red2)">Trial</span>' : ''}</td>
+    </tr>`);
+  }
+
+  // Awakening row
+  rows.push(`<tr style="border-top:2px solid var(--gold-dim)">
+    <td style="font-family:var(--font-head);font-size:0.78rem;color:var(--gold2);text-align:center">★</td>
+    <td>${cumHP + 5}</td>
+    <td>${cumAttr + 5}</td>
+    <td>${cumStatPts + 2} <span style="color:var(--gold);font-size:0.72rem">+2★</span></td>
+    <td>${cumSkillPts}</td>
+    <td style="font-size:0.78rem;color:var(--gold)">Awakening</td>
+  </tr>`);
+
+  document.getElementById('levelTable').innerHTML = `
+    <table style="width:100%;border-collapse:collapse;font-size:0.88rem">
+      <thead>
+        <tr style="border-bottom:2px solid var(--border)">
+          <th style="font-family:var(--font-head);font-size:0.6rem;letter-spacing:0.1em;color:var(--gold);padding:0.5rem 0.75rem;text-align:center">Lv</th>
+          <th style="font-family:var(--font-head);font-size:0.6rem;letter-spacing:0.1em;color:var(--gold);padding:0.5rem 0.75rem">Max HP</th>
+          <th style="font-family:var(--font-head);font-size:0.6rem;letter-spacing:0.1em;color:var(--gold);padding:0.5rem 0.75rem">Attr Pts</th>
+          <th style="font-family:var(--font-head);font-size:0.6rem;letter-spacing:0.1em;color:var(--gold);padding:0.5rem 0.75rem">Stat Pts</th>
+          <th style="font-family:var(--font-head);font-size:0.6rem;letter-spacing:0.1em;color:var(--gold);padding:0.5rem 0.75rem">Skill Pts</th>
+          <th style="font-family:var(--font-head);font-size:0.6rem;letter-spacing:0.1em;color:var(--gold);padding:0.5rem 0.75rem">Tier</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(r => r.replace(/<td/g, '<td style="padding:0.5rem 0.75rem;border-bottom:1px solid var(--border)"')).join('')}
+      </tbody>
+    </table>
+    <p style="margin-top:0.75rem;font-size:0.78rem;color:var(--text3);font-style:italic">
+      ✦ Extra Stat Point at levels 4, 7, and 10. ★ Awakening grants +2 Stat Points, +5 HP, +5 Attr Points (not a level up). Current level highlighted.
+    </p>`;
+
+  // Tier table
+  document.getElementById('tierTable').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.75rem">
+      ${[
+        { tier: 1, levels: '1–3',  trial: 'Level 3',  desc: 'Entry-level play. Characters face a role-based Trial to advance.' },
+        { tier: 2, levels: '4–6',  trial: 'Level 6',  desc: 'Mid-tier. More skills and abilities available. Another Trial awaits.' },
+        { tier: 3, levels: '7–9',  trial: 'Level 9',  desc: 'High-tier play. Fighting enemies two tiers below grants no XP.' },
+        { tier: 4, levels: '10',   trial: 'Awakening','desc': 'Maximum tier. Survive the Awakening Trial for a permanent power boost.' },
+      ].map(t => `
+        <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius2);padding:1rem">
+          <div style="font-family:var(--font-head);font-size:0.72rem;letter-spacing:0.1em;color:var(--gold);margin-bottom:0.35rem">Tier ${t.tier} — Levels ${t.levels}</div>
+          <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.35rem">${t.desc}</div>
+          <div style="font-size:0.78rem;color:var(--text3)">Trial at: ${t.trial}</div>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:1rem;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:0.85rem 1rem">
+      <div style="font-family:var(--font-head);font-size:0.62rem;letter-spacing:0.12em;color:var(--gold);margin-bottom:0.4rem">XP RULES</div>
+      <div style="font-size:0.85rem;color:var(--text2);line-height:1.65">
+        Characters earn XP by defeating enemies or causing them to surrender. XP is split evenly among the party.
+        Fighting enemies <strong style="color:var(--text)">1 tier below</strong> grants half XP.
+        Fighting enemies <strong style="color:var(--text)">2+ tiers below</strong> grants no XP.
+        At levels 3, 6, and 9 a character must pass a <strong style="color:var(--text)">role-based Trial</strong> before earning further XP.
+      </div>
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// DOWNLOAD / EXPORT
+// ════════════════════════════════════════════════════════════════════════
+
+document.getElementById('btnDownloadJSON').addEventListener('click', () => {
+  if (!activeChar || !characters[activeChar]) return;
+  const C = characters[activeChar];
+  const blob = new Blob([JSON.stringify(C, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = activeChar || 'character.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// EDIT IN BUILDER
+// ════════════════════════════════════════════════════════════════════════
+
+document.getElementById('btnEditInBuilder').addEventListener('click', () => {
+  if (!activeChar || !characters[activeChar]) return;
+  const C = characters[activeChar];
+  // Save current character state to the builder's autosave key
+  try {
+    localStorage.setItem('tsr_builder_wip', JSON.stringify(C));
+    window.location.href = 'builder.html';
+  } catch(e) {
+    alert('Could not transfer character to builder: ' + e.message);
+  }
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// LOCAL FILE LOAD
+// ════════════════════════════════════════════════════════════════════════
+
+document.getElementById('btnLoadLocal').addEventListener('click', () => {
+  document.getElementById('fileInput').click();
+});
+
+document.getElementById('fileInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const C = JSON.parse(text);
+    const fname = file.name;
+    characters[fname] = C;
+    renderCharList();
+    selectCharacter(fname);
+    setConnectStatus(`✓ Loaded ${file.name}`, 'ok');
+  } catch(err) {
+    setConnectStatus(`Error reading file: ${err.message}`, 'err');
+  }
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// CONNECT FORM
+// ════════════════════════════════════════════════════════════════════════
+
+function loadCreds() {
+  const { owner, repo, token } = ghCreds();
+  document.getElementById('ghOwner').value = owner;
+  document.getElementById('ghRepo').value  = repo;
+  document.getElementById('ghToken').value = token;
+}
+
+document.getElementById('btnLoad').addEventListener('click', async () => {
+  const owner = document.getElementById('ghOwner').value.trim();
+  const repo  = document.getElementById('ghRepo').value.trim();
+  const token = document.getElementById('ghToken').value.trim();
+  localStorage.setItem('tsr_gh_owner', owner);
+  localStorage.setItem('tsr_gh_repo',  repo);
+  localStorage.setItem('tsr_gh_token', token);
+  await fetchCharacters();
+});
+
+document.getElementById('btnConnect').addEventListener('click', () => {
+  document.getElementById('connectPanel').style.display = '';
+  document.getElementById('sheetView').style.display    = 'none';
+  loadCreds();
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════════════════════
+
+document.querySelectorAll('.sheet-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sheet-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sheet-tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════
+// URL PARAM: ?char=filename.json (for deep-linking)
+// ════════════════════════════════════════════════════════════════════════
+
+async function checkUrlParam() {
+  const params  = new URLSearchParams(window.location.search);
+  const charParam = params.get('char');
+  if (charParam && characters[charParam]) {
+    selectCharacter(charParam);
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════════════
+
+async function init() {
+  await loadData();
+  loadCreds();
+
+  // Auto-load if creds already saved
+  const { owner, repo, token } = ghCreds();
+  if (owner && repo && token) {
+    document.getElementById('connectPanel').style.display = '';
+    await fetchCharacters();
+    await checkUrlParam();
+  }
+}
+
+init();
+</script>
+</body>
+</html>
